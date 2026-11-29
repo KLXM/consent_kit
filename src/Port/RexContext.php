@@ -107,6 +107,12 @@ final class RexContext implements Context
     }
 
     #[Override]
+    public function assetPath(string $path): string
+    {
+        return ConsentKitAddon::instance()->getAssetsPath($path);
+    }
+
+    #[Override]
     public function presetsDir(): string
     {
         return ConsentKitAddon::instance()->getDataPath('presets');

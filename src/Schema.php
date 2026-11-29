@@ -31,6 +31,7 @@ final class Schema
             ->ensureColumn(new Column('description', 'mediumtext', true))
             ->ensureColumn(new Column('provider', 'text', true))
             ->ensureColumn(new Column('privacy_url', 'text', true))
+            ->ensureColumn(new Column('third_country', 'varchar(190)', true))
             ->ensureColumn(new Column('params', 'mediumtext', true))
             ->ensureColumn(new Column('param_defs', 'mediumtext', true))
             ->ensureColumn(new Column('html_head', 'mediumtext', true))

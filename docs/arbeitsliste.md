@@ -27,15 +27,15 @@ Stand 2026-11-29. Gemeinsamer Kern: [klxm/consent_kit_base](https://github.com/K
 - [ ] CSP-Quellen für Projekte mit eigener Content Security Policy
 - [ ] R5-Extras im Kern (Scanner, OCD, Import)
 - [ ] Rechtliche Prüfliste umsetzen (docs/rechtliches.md), zuerst im Kern:
-  - [ ] Erste Ebene konkret: Zwecke, Anbieter/Empfängerzahl, Drittland – Text anpassbar
-  - [ ] Feld `third_country` (+ Grundlage DPF/SCC) in Vorlagen und Diensten
-  - [ ] Revision speichert auch Texte, Beschriftungen, Layout (Nachweis)
-  - [ ] Protokoll lückenlos: Cookie erst nach erfolgreichem Speichern bzw. Wiederholung; „einmal laden“ protokollieren
+  - [x] Erste Ebene konkret: Zwecke, Anbieter/Empfängerzahl, Drittland – Text anpassbar
+  - [x] Feld `third_country` (+ Grundlage DPF/SCC) in Vorlagen und Diensten
+  - [x] Revision speichert auch Texte, Beschriftungen, Layout (Nachweis)
+  - [x] Protokoll lückenlos: Cookie erst nach erfolgreichem Speichern bzw. Wiederholung; „einmal laden“ protokollieren
   - [ ] Platzhalter nennt Drittland und Datenschutzerklärung des Anbieters
-  - [ ] Option ohne langlebige ID im Cookie, Abwägung in der Doku
-  - [ ] Warnung bei Trackern in „Notwendig“ (fremde Hosts, GCM, Statistik-/Marketing-Vorlage)
-  - [ ] Widerruf jederzeit erreichbar: Prüfung Fußlink, sonst schwebende Schaltfläche; Hinweis „Widerruf berührt bisherige Verarbeitung nicht“
-  - [ ] WCAG 2.2: Box/Leiste verdeckt keinen Fokus (SC 2.4.11)
-  - [ ] Doku: kein TCF/keine Google-CMP-Zertifizierung (AdSense/Ad Manager/AdMob ungeeignet)
+  - [x] Option ohne langlebige ID im Cookie, Abwägung in der Doku
+  - [x] Warnung bei Trackern in „Notwendig“ (fremde Hosts, GCM, Statistik-/Marketing-Vorlage)
+  - [x] Widerruf jederzeit erreichbar: Prüfung Fußlink, sonst schwebende Schaltfläche; Hinweis „Widerruf berührt bisherige Verarbeitung nicht“
+  - [x] WCAG 2.2: Box/Leiste verdeckt keinen Fokus (SC 2.4.11)
+  - [x] Doku: kein TCF/keine Google-CMP-Zertifizierung (AdSense/Ad Manager/AdMob ungeeignet)
   - [ ] Vorbereitet für den Digital Omnibus: Sperrfrist nach Ablehnung einstellbar, Zweck/Ausnahme je Dienst
 - [ ] Doku de/en, README „Kompatibel mit fluid“, Screenshots, Release 2.0.0-beta.1
