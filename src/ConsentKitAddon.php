@@ -49,9 +49,16 @@ final class ConsentKitAddon extends Addon
         }
 
         // page „Werkzeuge“: scanner of the core plus the bridge to the forms (pages cannot add scripts any more)
-        if (Core::isBackend() && 'consent_kit/tools' === Request::get('page', 'string', '')) {
+        $page = Core::isBackend() ? Request::get('page', 'string', '') : '';
+        if ('consent_kit/tools' === $page) {
             Asset::addJsFile(Ports::context()->asset('js/consent-scan.mjs'), [Asset::JS_MODULE => true]);
             Asset::addJsFile(Ports::context()->asset('tools.mjs'), [Asset::JS_MODULE => true]);
+        }
+        // page „Gestaltung“: live preview with the web component of the core (consent.js loads consent-ui.mjs itself,
+        // configuration from the page as JSON with cfg.preview) plus colour pickers and live variables (design.mjs)
+        if ('consent_kit/design' === $page) {
+            Asset::addJsFile(Ports::context()->asset('js/consent.js'), [Asset::JS_DEFERED => true]);
+            Asset::addJsFile(Ports::context()->asset('design.mjs'), [Asset::JS_MODULE => true]);
         }
 
         // fluid: „Datenschutz-Einstellungen“ next to imprint and privacy policy (setting footer_link)

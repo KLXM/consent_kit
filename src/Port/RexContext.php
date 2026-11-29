@@ -11,7 +11,7 @@ use Redaxo\Core\Filesystem\Url;
 
 /**
  * Request and installation in REDAXO 6. Domains: with klxm/routes one banner per website ('main' = main website, other
- * keys = further websites with their own domains); without routes only 'main'. Endpoints: with routes clean addresses
+ * keys = further websites with their own domains); with YRewrite one per domain ('main', 'domain:{id}'); otherwise only 'main'. Endpoints: with routes clean addresses
  * (/consent/…), otherwise the API functions of the core (index.php?rex-api-call=consent_kit_…).
  */
 final class RexContext implements Context
@@ -31,12 +31,24 @@ final class RexContext implements Context
     #[Override]
     public function domainId(): string
     {
+        if (!self::routes() && self::yrewrite()) {
+            return self::yId(\Yakamara\YRewrite\YRewrite::getCurrentDomain());
+        }
+
         return $this->siteKey();
     }
 
     #[Override]
     public function domains(): array
     {
+        if (!self::routes() && self::yrewrite()) {
+            $out = [];
+            foreach (\Yakamara\YRewrite\YRewrite::getDomains() as $d) {
+                $out[self::yId($d)] = ('default' === $d->getName() ? $this->hostOf('main') : $d->getName()) . ' (YRewrite)';
+            }
+
+            return $out ?: ['main' => $this->hostOf('main')];
+        }
         if (!self::routes()) {
             return ['main' => $this->hostOf('main')];
         }
@@ -52,6 +64,13 @@ final class RexContext implements Context
     public function hostOf(string $domainId): string
     {
         $host = '';
+        if (!self::routes() && self::yrewrite()) {
+            foreach (\Yakamara\YRewrite\YRewrite::getDomains() as $d) {
+                if (self::yId($d) === $domainId && 'default' !== $d->getName()) {
+                    $host = $d->getHost();
+                }
+            }
+        }
         if (self::routes() && null !== ($site = \Klxm\Routes\Sites::get($domainId))) {
             $host = \Klxm\Routes\Sites::primary($site)?->host ?? '';
         }
@@ -69,6 +88,10 @@ final class RexContext implements Context
         if (self::routes()) {
             foreach (\Klxm\Routes\Sites::domains() as $d) {
                 $hosts[] = strtolower($d->host);
+            }
+        } elseif (self::yrewrite()) {
+            foreach (\Yakamara\YRewrite\YRewrite::getDomains() as $d) {
+                $hosts[] = strtolower($d->getHost());
             }
         }
         $out = [];
@@ -138,6 +161,18 @@ final class RexContext implements Context
         } catch (\Throwable) {
             return '';
         }
+    }
+
+    /** YRewrite (REDAXO 6 port) – used for domains when routes is not installed */
+    private static function yrewrite(): bool
+    {
+        return class_exists(\Yakamara\YRewrite\YRewrite::class);
+    }
+
+    /** Domain id of a YRewrite domain: 'main' for the default domain, otherwise 'domain:{id}' (as in REDAXO 5) */
+    private static function yId(?object $d): string
+    {
+        return null === $d || 'default' === $d->getName() || null === $d->getId() ? 'main' : 'domain:' . $d->getId();
     }
 
     private static function routes(): bool

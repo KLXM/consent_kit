@@ -1,5 +1,11 @@
 # Changelog
 
+## Unveröffentlicht
+
+- Gestaltung: echte Farbwähler neben jedem Farbfeld (in beide Richtungen verbunden; leeres Feld = Wert der Website, der Farbwähler zeigt ihn an; Knopf „Website-Wert“ leert das Feld wieder). Ohne JavaScript bleiben die Textfelder wie bisher.
+- Gestaltung: Live-Vorschau wie in REDAXO 5 – der echte Hinweis mit den Diensten und Texten der Website (Sprache des Backends bzw. Startsprache), umschaltbar Hinweis/Einstellungen, hell/dunkel und Form; Farben und Maße wirken sofort (CSS-Variablen per CSSOM), Kontrastprüfung und CSS-Block rechnen mit. Klicks in der Vorschau setzen kein Cookie und werden nicht protokolliert. Skripte nur auf dieser Seite (`assets/design.mjs`, `consent.js` des Kerns).
+- Kern: `Consent::previewConfig()` liefert die Konfiguration für die Vorschau (ohne aktiven optionalen Dienst mit Beispielgruppe).
+
 ## 2.0.0-beta.1 – 2026-11-29
 
 - Neu für REDAXO 6 auf dem gemeinsamen Kern klxm/consent_kit_base (auch KLXM Studio): Vorlagen, CSP ohne Inline-Code, barrierefreie Web Component, 2-Klick-Platzhalter, Google Consent Mode v2, GPC, Protokoll ohne IP-Adresse.
