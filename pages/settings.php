@@ -51,7 +51,10 @@ if ('save' === Request::post('func', 'string', '')) {
             $new[$k] = match (true) {
                 isset($choices[$k]) => in_array((string) ($in[$k] ?? ''), $choices[$k], true) ? (string) $in[$k] : $default,
                 isset($numbers[$k]) => max($numbers[$k][0], min($numbers[$k][1], (int) ($in[$k] ?? $default))),
-                in_array($k, $links, true) => mb_substr(trim((string) ($in[$k] ?? '')), 0, 500),
+                // page from the link picker (redaxo://ID) or an address (https://… or /path)
+                in_array($k, $links, true) => (int) ($in[$k . '_article'] ?? 0) > 0
+                    ? 'redaxo://' . (int) $in[$k . '_article']
+                    : mb_substr(trim((string) ($in[$k . '_url'] ?? '')), 0, 500),
                 // texts of the banner: page „Texte“
                 in_array($k, ['intro', 'texts'], true) => (array) ($stored[$k] ?? []),
                 is_bool($default) => !empty($in[$k]),
@@ -92,7 +95,13 @@ $field = static function (string $k) use ($v, $choices, $numbers, $links, $fixed
         return Ui::field(Ui::t('consent_kit_set_' . $k), Ui::input('s[' . $k . ']', (string) (int) $v[$k], $id, ['type' => 'number', 'min' => $min, 'max' => $max, 'step' => $step, 'disabled' => $dis]), $id, $note);
     }
     if (in_array($k, $links, true)) {
-        return Ui::field(Ui::t('consent_kit_set_' . $k), Ui::input('s[' . $k . ']', (string) $v[$k], $id, ['placeholder' => Ui::raw('consent_kit_link_placeholder'), 'spellcheck' => 'false', 'disabled' => $dis]), $id, $note);
+        // internal page with the link picker of the core, or an external address
+        $cur = (string) $v[$k];
+        $articleId = preg_match('~^(?:redaxo://|page:)?(\d+)$~', $cur, $m) ? (int) $m[1] : null;
+        $picker = new \Redaxo\Core\Form\Widget\ArticleInput(name: 's[' . $k . '_article]', id: $id, articleId: $articleId, disabled: $dis);
+        $url = Ui::input('s[' . $k . '_url]', null === $articleId ? $cur : '', $id . '-url', ['placeholder' => Ui::raw('consent_kit_link_url_placeholder'), 'spellcheck' => 'false', 'disabled' => $dis]);
+
+        return Ui::field(Ui::t('consent_kit_set_' . $k), $picker->render() . '<div class="rex-field-note">' . Ui::t('consent_kit_link_or_url') . '</div>' . $url, $id, $note);
     }
 
     return Ui::field('', Ui::check('s[' . $k . ']', (bool) $v[$k], Ui::t('consent_kit_set_' . $k), $dis), '', $note);

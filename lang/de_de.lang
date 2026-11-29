@@ -488,3 +488,5 @@ consent_kit_help_legal_1 = <strong>Keine Rechtsberatung.</strong> Für die Einri
 consent_kit_help_legal_2 = Umgesetzt nach § 25 TDDDG, DSGVO, der Orientierungshilfe der DSK für digitale Dienste, den Leitlinien des EDSA und WCAG 2.2. Kein IAB TCF, keine von Google zertifizierte CMP.
 consent_kit_help_contribute = Dienste einreichen
 consent_kit_help_contribute_1 = Fehlt eine Vorlage oder hat sich ein Dienst geändert? Vorlagen (mit Quellen) bitte bei <a href="https://github.com/KLXM/consent_kit_base" target="_blank" rel="noopener noreferrer">KLXM/consent_kit_base</a> einreichen – sie kommen dann allen Installationen zugute.
+consent_kit_link_or_url = … oder eine Adresse außerhalb der Struktur:
+consent_kit_link_url_placeholder = https://… oder /pfad

@@ -2,6 +2,7 @@
 
 ## Unveröffentlicht
 
+- Datenschutzerklärung und Impressum mit der Linkauswahl des Cores (oder eine Adresse außerhalb der Struktur).
 - Backend wie in REDAXO 5 (nur Komponenten des Cores, kein eigenes CSS, kein zusätzliches JavaScript): Reiter mit Icons – Dienste, Einstellungen, Design (bisher „Gestaltung“), Texte, Protokoll, Werkzeuge und rechts außen Hilfe. Der Reiter „Status“ entfällt.
 - Dienste: Einstieg „In drei Schritten startklar“ (solange Rechtslinks oder Dienste fehlen), Status-Kasten in Spalten (Hinweis eingebunden, Hinweis je Website, Datenschutzerklärung/Impressum, Warnungen „Notwendig“, unvollständige Dienste, Widerruf erreichbar – jeweils mit Link), eine Tabelle mit Kopfzeile je Gruppe: Status-Schalter Online/Offline wie in der Struktur (unvollständige Dienste nicht einschaltbar), Name mit Schlüssel, Hinweise als Badges, Cookies/Speicher, Drittland, Knöpfe für Reihenfolge innerhalb der Gruppe, Bearbeiten und Löschen.
 - Dienst hinzufügen als eigene Ansicht: Vorlagen als Karten mit Suche und Filter nach Gruppe (serverseitig), Zahl der Einträge, Beschreibung, „Hinzufügen“ führt direkt zum Bearbeiten; „Eigener Dienst“ als erste Karte, bereits angelegte Vorlagen markiert.

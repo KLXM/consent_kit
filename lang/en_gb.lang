@@ -488,3 +488,5 @@ consent_kit_help_legal_1 = <strong>No legal advice.</strong> Agency, developers 
 consent_kit_help_legal_2 = Implemented following § 25 TDDDG, GDPR, the guidance of the German DSK for digital services, the EDPB guidelines and WCAG 2.2. No IAB TCF, no Google-certified CMP.
 consent_kit_help_contribute = Submit services
 consent_kit_help_contribute_1 = A preset is missing or a service has changed? Please submit presets (with sources) at <a href="https://github.com/KLXM/consent_kit_base" target="_blank" rel="noopener noreferrer">KLXM/consent_kit_base</a> – all installations benefit.
+consent_kit_link_or_url = … or an address outside the structure:
+consent_kit_link_url_placeholder = https://… or /path
