@@ -87,7 +87,7 @@ final class Ui
 
     public static function input(string $name, string $value, string $id = '', array $attrs = []): string
     {
-        return '<input class="rex-input"' . self::attrs(['type' => 'text', 'id' => '' !== $id ? $id : null, 'name' => $name, 'value' => $value] + $attrs) . '>';
+        return '<input class="rex-input"' . self::attrs(['id' => '' !== $id ? $id : null, 'name' => $name, 'value' => $value] + $attrs + ['type' => 'text']) . '>';
     }
 
     public static function textarea(string $name, string $value, string $id = '', int $rows = 3, array $attrs = []): string

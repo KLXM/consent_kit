@@ -1,6 +1,6 @@
 # Changelog
 
-## Unveröffentlicht (2.0.0-beta.1)
+## 2.0.0-beta.1 – 2026-11-29
 
 - Neu für REDAXO 6 auf dem gemeinsamen Kern klxm/consent_kit_base (auch KLXM Studio): Vorlagen, CSP ohne Inline-Code, barrierefreie Web Component, 2-Klick-Platzhalter, Google Consent Mode v2, GPC, Protokoll ohne IP-Adresse.
 - Endpunkte unter `/consent/…` mit klxm/routes, sonst als API-Funktionen; Hinweis je Website von routes.
@@ -11,3 +11,5 @@
 - fluid: „Datenschutz-Einstellungen“ unter „Rechtliches“ (Extension Point `FLUID_LEGAL_LINKS`).
 - Modul „Dienste und Cookies (Übersicht)“ für die Datenschutzerklärung; Einstellung „Einbettungen automatisch absichern“ (iframes/oEmbed bekannter Dienste → Platzhalter); eigene Texte je Sprache (JSON); Consent Mode abschaltbar; Skript mit CSP-Nonce.
 - Konsole: `consent:add`, `consent:status`, `consent:selftest`, `consent:purge` (täglich als Cronjob).
+- Neue Seite „Werkzeuge“ mit den Werkzeugen des Kerns: Cookie-Scanner (prüft eine Seite der eigenen Website, nur Namen, nie Werte; Vorschläge – Dienst aus Vorlage, eigener Dienst aus der Open Cookie Database, fehlende Einträge – werden auf dem Server neu berechnet und nach Klick übernommen), Open Cookie Database (Stand, „Aktuelle Fassung laden“ nur auf Knopfdruck in den Datenordner, Suche), Import aus consent_manager (Tabellen) und von Exporten (JSON von consent_kit R5/R6, KLXM Studio, consent_manager) mit Bericht und Bestätigung. Importierte und angelegte Dienste starten inaktiv.
+- API-Funktion `consent_kit_scan` (nur Backend, CSRF-Token, Recht consent_kit[]).

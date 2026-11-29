@@ -16,7 +16,7 @@
     "require": {
         "php": "^8.5",
         "redaxo/core": "^6.0@dev",
-        "klxm/consent_kit_base": "^2.0@dev"
+        "klxm/consent_kit_base": "^2.0@beta"
     },
     "suggest": {
         "klxm/routes": "Clean endpoint addresses (/consent/…) and one banner per website/domain",

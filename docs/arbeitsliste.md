@@ -27,7 +27,8 @@ Stand 2026-11-29. Gemeinsamer Kern: [klxm/consent_kit_base](https://github.com/K
 - [x] TipTap: Einbettungen fragen `cmsConsent.embed/allowEmbed` (war schon da)
 - [ ] Erweiterungspunkte für andere AddOns (Dienste mitbringen, Platzhalter)
 - [ ] CSP-Quellen für Projekte mit eigener Content Security Policy
-- [ ] R5-Extras im Kern (Scanner, OCD, Import)
+- [x] R5-Extras im Kern (Scanner, OCD, Import) – Hülle: Seite „Werkzeuge“, API-Funktion `consent_kit_scan`
+  - [ ] offen: Scanner im Browser mit Anmeldung testen; Scanner-Endpunkt auch unter routes (`/consent/scan`)
 - [ ] Rechtliche Prüfliste umsetzen (docs/rechtliches.md), zuerst im Kern:
   - [x] Erste Ebene konkret: Zwecke, Anbieter/Empfängerzahl, Drittland – Text anpassbar
   - [x] Feld `third_country` (+ Grundlage DPF/SCC) in Vorlagen und Diensten

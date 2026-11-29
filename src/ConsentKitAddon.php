@@ -7,7 +7,9 @@ use Klxm\ConsentKit\Port\RexLinks;
 use Klxm\ConsentKit\Port\RexStore;
 use Klxm\ConsentKit\Port\RexTexts;
 use Klxm\ConsentKit\Port\RexTheme;
+use Klxm\ConsentKit\Backend\Tools;
 use Klxm\ConsentKitBase\Basic\Embeds;
+use Klxm\ConsentKitBase\Catalog;
 use Klxm\ConsentKitBase\Config;
 use Klxm\ConsentKitBase\Basic\Sanitizer;
 use Klxm\ConsentKitBase\Consent;
@@ -24,7 +26,9 @@ use Redaxo\Core\ExtensionPoint\Extension;
 use Redaxo\Core\ExtensionPoint\ExtensionLevel;
 use Redaxo\Core\ExtensionPoint\ExtensionPoint;
 use Redaxo\Core\Filesystem\Dir;
+use Redaxo\Core\Http\Request;
 use Redaxo\Core\Translation\I18n;
+use Redaxo\Core\View\Asset;
 use ReflectionClass;
 
 /**
@@ -39,6 +43,16 @@ final class ConsentKitAddon extends Addon
         Perm::register();
         Ports::register(new RexStore(), new RexTexts(), new RexLinks(), new RexContext(), new RexTheme(), new Sanitizer(), new Embeds());
         self::configureFromClasses();
+        // Open Cookie Database: a copy loaded on the page „Werkzeuge“ wins over the bundled one
+        if (is_file(Tools::catalogFile())) {
+            Catalog::useFile(Tools::catalogFile());
+        }
+
+        // page „Werkzeuge“: scanner of the core plus the bridge to the forms (pages cannot add scripts any more)
+        if (Core::isBackend() && 'consent_kit/tools' === Request::get('page', 'string', '')) {
+            Asset::addJsFile(Ports::context()->asset('js/consent-scan.mjs'), [Asset::JS_MODULE => true]);
+            Asset::addJsFile(Ports::context()->asset('tools.mjs'), [Asset::JS_MODULE => true]);
+        }
 
         // fluid: „Datenschutz-Einstellungen“ next to imprint and privacy policy (setting footer_link)
         Extension::register('FLUID_LEGAL_LINKS', static function (ExtensionPoint $ep): array {
@@ -91,7 +105,7 @@ final class ConsentKitAddon extends Addon
         $main = new MainPage('addons', 'consent_kit', I18n::msg('consent_kit_title'));
         $main->setIcon('rex-icon fa-solid fa-cookie-bite');
         $main->setRequiredPermissions(Perm::MANAGE);
-        foreach (['services', 'settings', 'design', 'log', 'status'] as $p) {
+        foreach (['services', 'settings', 'design', 'tools', 'log', 'status'] as $p) {
             $main->addSubpage(new Page($p, I18n::msg('consent_kit_page_' . $p)));
         }
 
