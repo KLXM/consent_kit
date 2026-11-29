@@ -1,0 +1,87 @@
+<?php
+
+namespace Klxm\ConsentKit;
+
+use Klxm\ConsentKit\Port\RexContext;
+use Klxm\ConsentKit\Port\RexLinks;
+use Klxm\ConsentKit\Port\RexStore;
+use Klxm\ConsentKit\Port\RexTexts;
+use Klxm\ConsentKit\Port\RexTheme;
+use Klxm\ConsentKitBase\Basic\Embeds;
+use Klxm\ConsentKitBase\Basic\Sanitizer;
+use Klxm\ConsentKitBase\Consent;
+use Klxm\ConsentKitBase\Ports;
+use Override;
+use Redaxo\Core\Addon\Addon;
+use Redaxo\Core\Addon\OwnedSchema;
+use Redaxo\Core\Backend\MainPage;
+use Redaxo\Core\Backend\Page;
+use Redaxo\Core\Content\Article;
+use Redaxo\Core\Core;
+use Redaxo\Core\ExtensionPoint\Extension;
+use Redaxo\Core\ExtensionPoint\ExtensionLevel;
+use Redaxo\Core\ExtensionPoint\ExtensionPoint;
+use Redaxo\Core\Filesystem\Dir;
+use Redaxo\Core\Translation\I18n;
+use ReflectionClass;
+
+/**
+ * consent_kit for REDAXO 6 – the REDAXO side of the shared core klxm/consent_kit_base (also used by KLXM Studio):
+ * ports for database, languages, links, domains and design, public endpoints, banner in the page head.
+ */
+final class ConsentKitAddon extends Addon
+{
+    #[Override]
+    public function boot(): void
+    {
+        Perm::register();
+        Ports::register(new RexStore(), new RexTexts(), new RexLinks(), new RexContext(), new RexTheme(), new Sanitizer(), new Embeds());
+
+        if (!Core::isBackend()) {
+            // Configuration as JSON + one script in <head> – only if a service needs consent (late: after fluid's head)
+            Extension::register('OUTPUT_FILTER', static function (ExtensionPoint $ep): string {
+                $editing = class_exists(\Klxm\Fluid\Editing::class) && \Klxm\Fluid\Editing::active();
+                $id = Article::getCurrentId();
+
+                return Consent::filterHtml((string) $ep->subject, [
+                    'editing' => $editing,
+                    'page' => $id ? ['id' => $id] : null,
+                    'loggedIn' => null !== Core::getUser(),
+                ]);
+            }, ExtensionLevel::Late);
+        }
+    }
+
+    #[Override]
+    public function install(): void
+    {
+        Schema::install();
+        self::publishCore();
+    }
+
+    #[Override]
+    public function getOwnedSchema(): OwnedSchema
+    {
+        return new OwnedSchema(tables: Schema::TABLES);
+    }
+
+    #[Override]
+    public function getPages(): iterable
+    {
+        $main = new MainPage('addons', 'consent_kit', I18n::msg('consent_kit_title'));
+        $main->setIcon('rex-icon fa-solid fa-cookie-bite');
+        $main->setRequiredPermissions(Perm::MANAGE);
+        foreach (['services', 'settings', 'design', 'log', 'status'] as $p) {
+            $main->addSubpage(new Page($p, I18n::msg('consent_kit_page_' . $p)));
+        }
+
+        yield $main;
+    }
+
+    /** Web component and stylesheet of the shared core into the public assets of the addon */
+    public static function publishCore(): void
+    {
+        $base = dirname((string) new ReflectionClass(Ports::class)->getFileName(), 2) . '/assets';
+        Dir::copy($base, self::instance()->getAssetsPath());
+    }
+}
