@@ -1,5 +1,7 @@
 # consent_kit für REDAXO 6
 
+[English](README.en.md)
+
 Cookie-Einwilligung für REDAXO 6 – auf dem gemeinsamen Kern [klxm/consent_kit_base](https://github.com/KLXM/consent_kit_base),
 den auch KLXM Studio nutzt. **Kompatibel mit fluid** (Farben aus dem Design des Kits, Link „Datenschutz-Einstellungen“
 unter „Rechtliches“, Videos und Text-Editor fragen die Einwilligung ab) – läuft aber auch ohne fluid.
@@ -14,7 +16,7 @@ unter „Rechtliches“, Videos und Text-Editor fragen die Einwilligung ab) – 
 - **Vorlagen** für über 40 Dienste (Google Analytics, Matomo, YouTube, Google Maps, Meta Pixel, LinkedIn …) mit Cookies,
   Laufzeiten, Drittländern und Quellen; eigene Dienste und Dienste aus dem Code.
 - **Barrierefreie Web Component** (Box, Leiste, Dialog, Off-Canvas), „Alle ablehnen“ gleichwertig, Gestaltung mit Kontrastprüfung.
-- **2-Klick-Platzhalter** für Karten, Beiträge und Videos – Modul „Externer Inhalt (mit Einwilligung)“, auf Wunsch automatisch für alle iframes/oEmbed bekannter Dienste.
+- **2-Klick-Platzhalter** für Karten, Beiträge und Videos, mit Anbieter, Drittland und Datenschutzerklärung des Anbieters – Modul „Externer Inhalt (mit Einwilligung)“, auf Wunsch automatisch für alle iframes/oEmbed bekannter Dienste.
 - **Google Consent Mode v2**, Global Privacy Control, „Hinweis nur, wenn nötig“.
 - **Nachweis:** Protokoll ohne IP-Adresse, Stand mit Texten und Darstellung, CSV, Aufbewahrung per Cronjob.
 - **Übersicht für die Datenschutzerklärung** – Modul „Dienste und Cookies“, immer aktuell.

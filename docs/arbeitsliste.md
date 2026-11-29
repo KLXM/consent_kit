@@ -45,4 +45,4 @@ Stand 2026-11-29. Gemeinsamer Kern: [klxm/consent_kit_base](https://github.com/K
   - [ ] Zweck/Ausnahme je Dienst (z. B. aggregierte Reichweitenmessung ohne Einwilligung) – erst wenn der Text des Omnibus steht
 - [x] REDAXO 5: angeglichen statt umgestellt – FriendsOfREDAXO/consent_kit 1.7.0 (Vorlagen aus dem Kern, Prüfung gegen Änderungen von Hand)
 - [x] README mit Screenshots, „Kompatibel mit fluid“, Releases beta.1–beta.3
-- [ ] Doku auf Englisch (README.en.md)
+- [x] Doku auf Englisch (README.en.md)
