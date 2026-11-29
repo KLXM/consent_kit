@@ -5,7 +5,8 @@ Stand 2026-11-29. Gemeinsamer Kern: [klxm/consent_kit_base](https://github.com/K
 ## Vorgaben (Thomas)
 
 - Ein Kern für KLXM Studio und REDAXO 6, beide **funktionsgleich**.
-- **Neu denken, vereinfachen** – keine Rücksicht auf REDAXO 5. Will REDAXO 5 etwas davon, wird es dort nachgebaut.
+- **Neu denken, vereinfachen** – keine Rücksicht auf REDAXO 5.
+- **REDAXO 5 (neu, 29.11.):** das R5-AddOn FriendsOfREDAXO/consent_kit möglichst ebenfalls auf consent_kit_base umstellen (dann PHP ≥ 8.4); bestehende Installationen per Migration übernehmen.
 - Fehlendes aus dem R5-AddOn in den Kern übernehmen (Cookie-Scanner, Open Cookie Database, Import aus consent_manager und R5-JSON, Texte je Sprache, `<oembed>`).
 - **Konfiguration über Klassen** wie bei allen REDAXO-6-AddOns von KLXM: Dienste als Klassen (`#[AsConsentKitService]`), Einstellungen/Gestaltung im Code (`Project::configure()`), Vorrang **Code > Datenbank > Vorlage** (wie tiptap).
 - **Rechtslage:** alles nach den aktuellen Vorschriften (DSGVO, TDDDG, ePrivacy, EDSA/DSK, BFSG/WCAG) – Prüfliste mit Belegen, Selbsttest prüft, was prüfbar ist.
@@ -20,9 +21,10 @@ Stand 2026-11-29. Gemeinsamer Kern: [klxm/consent_kit_base](https://github.com/K
 - [x] Konsole `consent:selftest`, `consent:status`, `consent:purge` (+ Cronjob 03:50), `consent:add`
 - [x] Ende-zu-Ende lokal: Hinweis in fluid-Farben, Speichern → Cookie per Set-Cookie + Protokoll ohne IP, fremde Seite → 403
 - [x] Konfiguration über Klassen: `#[AsConsentKitService]` (Dienste), `#[AsConsentKitSettings]` (Einstellungen, Gestaltung); Vorrang Code > Datenbank > Vorlage (Kern: `Config`)
-- [ ] Backend: Dienste (Liste, Bearbeiten, Vorlagen, Varianten), Einstellungen, Gestaltung mit Kontrastprüfung, Protokoll mit CSV, Status
-- [ ] fluid: Element „Externer Inhalt (mit Einwilligung)“, Fußlink „Datenschutz-Einstellungen“, Video/Karte über `cmsConsent`
-- [ ] TipTap: Einbettungen (`data-consent-service`) über den Kern
+- [x] Backend: Dienste (Liste, Bearbeiten, Vorlagen, Export/Import, alle erneut fragen), Einstellungen (Hinweis Rechtsberatung), Gestaltung mit Kontrastprüfung, Protokoll mit Kennzahlen, CSV und Stand, Status
+  - [ ] offen: Live-Vorschau des Hinweises, Reihenfolge der Dienste, Ereignisse/Varianten als Formular statt JSON, „auf Vorlage zurücksetzen“, Test im Browser mit Anmeldung
+- [x] fluid: Modul „Externer Inhalt (mit Einwilligung)“ (Core-Modul, auch ohne fluid), Fußlink über EP `FLUID_LEGAL_LINKS`, Video über `cmsConsent` (war schon da)
+- [x] TipTap: Einbettungen fragen `cmsConsent.embed/allowEmbed` (war schon da)
 - [ ] Erweiterungspunkte für andere AddOns (Dienste mitbringen, Platzhalter)
 - [ ] CSP-Quellen für Projekte mit eigener Content Security Policy
 - [ ] R5-Extras im Kern (Scanner, OCD, Import)
@@ -38,4 +40,5 @@ Stand 2026-11-29. Gemeinsamer Kern: [klxm/consent_kit_base](https://github.com/K
   - [x] WCAG 2.2: Box/Leiste verdeckt keinen Fokus (SC 2.4.11)
   - [x] Doku: kein TCF/keine Google-CMP-Zertifizierung (AdSense/Ad Manager/AdMob ungeeignet)
   - [ ] Vorbereitet für den Digital Omnibus: Sperrfrist nach Ablehnung einstellbar, Zweck/Ausnahme je Dienst
+- [ ] REDAXO 5: Hülle auf consent_kit_base, Migration der R5-Tabellen und Einstellungen, PHP ≥ 8.4, als PR an FriendsOfREDAXO
 - [ ] Doku de/en, README „Kompatibel mit fluid“, Screenshots, Release 2.0.0-beta.1

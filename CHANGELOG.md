@@ -6,4 +6,7 @@
 - Endpunkte unter `/consent/…` mit klxm/routes, sonst als API-Funktionen; Hinweis je Website von routes.
 - Farben und Ecken des Hinweises aus dem Design von fluid (auch eigener Stil je Bereich).
 - Konfiguration über Klassen: Dienste mit `#[AsConsentKitService]`, Einstellungen und Gestaltung mit `#[AsConsentKitSettings]` – gehen dem Backend vor.
+- Backend: Dienste (aus Vorlage, eigene, aus dem Code nur lesend; Export/Import; alle erneut fragen), Einstellungen, Gestaltung mit Kontrastprüfung, Protokoll mit Kennzahlen, CSV und Stand, Status mit Warnungen.
+- Modul „Externer Inhalt (mit Einwilligung)“ für Karten, Beiträge, Podcasts und Buchungen – mit und ohne fluid.
+- fluid: „Datenschutz-Einstellungen“ unter „Rechtliches“ (Extension Point `FLUID_LEGAL_LINKS`).
 - Konsole: `consent:add`, `consent:status`, `consent:selftest`, `consent:purge` (täglich als Cronjob).

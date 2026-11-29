@@ -40,6 +40,16 @@ final class ConsentKitAddon extends Addon
         Ports::register(new RexStore(), new RexTexts(), new RexLinks(), new RexContext(), new RexTheme(), new Sanitizer(), new Embeds());
         self::configureFromClasses();
 
+        // fluid: „Datenschutz-Einstellungen“ next to imprint and privacy policy (setting footer_link)
+        Extension::register('FLUID_LEGAL_LINKS', static function (ExtensionPoint $ep): array {
+            $links = (array) $ep->subject;
+            foreach (Consent::footerLinks() as $l) {
+                $links[] = ['type' => 'consent', 'label' => $l['label'], 'href' => $l['href']];
+            }
+
+            return $links;
+        });
+
         if (!Core::isBackend()) {
             // Configuration as JSON + one script in <head> – only if a service needs consent (late: after fluid's head)
             Extension::register('OUTPUT_FILTER', static function (ExtensionPoint $ep): string {
