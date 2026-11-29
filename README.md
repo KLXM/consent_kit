@@ -1,0 +1,76 @@
+# consent_kit für REDAXO 6
+
+Cookie-Einwilligung für REDAXO 6 – auf dem gemeinsamen Kern [klxm/consent_kit_base](https://github.com/KLXM/consent_kit_base),
+den auch KLXM Studio nutzt. **Kompatibel mit fluid** (Farben aus dem Design des Kits, Link „Datenschutz-Einstellungen“
+unter „Rechtliches“, Videos und Text-Editor fragen die Einwilligung ab) – läuft aber auch ohne fluid.
+
+| Hinweis (erste Ebene) | Dienste auswählen |
+|---|---|
+| ![Hinweis](docs/images/hinweis.png) | ![Einstellungen](docs/images/einstellungen.png) |
+
+## Was es kann
+
+- **Nichts vor der Entscheidung:** keine Cookies, kein Speicher, kein Code der Dienste; fremde Hosts erst nach Einwilligung.
+- **Vorlagen** für über 40 Dienste (Google Analytics, Matomo, YouTube, Google Maps, Meta Pixel, LinkedIn …) mit Cookies,
+  Laufzeiten, Drittländern und Quellen; eigene Dienste und Dienste aus dem Code.
+- **Barrierefreie Web Component** (Box, Leiste, Dialog, Off-Canvas), „Alle ablehnen“ gleichwertig, Gestaltung mit Kontrastprüfung.
+- **2-Klick-Platzhalter** für Karten, Beiträge und Videos – Modul „Externer Inhalt (mit Einwilligung)“, auf Wunsch automatisch für alle iframes/oEmbed bekannter Dienste.
+- **Google Consent Mode v2**, Global Privacy Control, „Hinweis nur, wenn nötig“.
+- **Nachweis:** Protokoll ohne IP-Adresse, Stand mit Texten und Darstellung, CSV, Aufbewahrung per Cronjob.
+- **Übersicht für die Datenschutzerklärung** – Modul „Dienste und Cookies“, immer aktuell.
+- **CSP ohne Inline-Code** (Skript mit Nonce), Endpunkte unter `/consent/…` mit [klxm/routes](https://github.com/KLXM/routes), sonst als API-Funktionen.
+
+## Installation
+
+```bash
+composer require klxm/consent_kit:^2.0@beta
+php bin/console migrate
+```
+
+Danach im Backend unter **AddOns → Cookie-Einwilligung → Dienste** Dienste aus Vorlagen anlegen, Platzhalter ausfüllen,
+aktivieren. Ohne aktiven einwilligungspflichtigen Dienst erscheint kein Hinweis und kein Skript.
+
+## Konfiguration im Code
+
+Wie alle REDAXO-6-AddOns von KLXM per Attribut-Klasse – der Code geht dem Backend vor (Code > Datenbank > Vorlage):
+
+```php
+#[AsConsentKitService('matomo')]
+final class Matomo extends ConsentKitService
+{
+    public function definition(): array
+    {
+        return ['params' => ['matomo_url' => 'https://stats.example.org/', 'site_id' => '3']];
+    }
+}
+
+#[AsConsentKitSettings]
+final class Consent extends ConsentKitSettings
+{
+    public function settings(): array { return ['layout' => 'bar', 'privacy' => 'redaxo://12']; }
+    public function design(): array { return ['accent' => '#0B5FFF']; }
+}
+```
+
+## Konsole
+
+| Befehl | |
+|---|---|
+| `consent:add <vorlage> [--param k=v] [--active]` | Dienst aus einer Vorlage anlegen (`--list` zeigt alle) |
+| `consent:status` | Dienste je Website, ob der Hinweis erscheint, CSP-Hosts, Warnungen |
+| `consent:selftest` | Selbsttest des Kerns |
+| `consent:purge [--days=N]` | Protokoll bereinigen (läuft täglich als Cronjob) |
+
+## Rechtlicher Rahmen
+
+> **Keine Rechtsberatung.** Für die Einrichtung der konkreten Website sind Agentur, Entwickler und Betreiber verantwortlich.
+> **Lassen Sie sie von einer Rechtsanwältin bzw. einem Rechtsanwalt oder Ihrer bzw. Ihrem Datenschutzbeauftragten prüfen.**
+
+Umgesetzt nach § 25 TDDDG, DSGVO, der Orientierungshilfe der DSK für digitale Dienste (1.2), den Leitlinien des EDSA,
+BFSG/WCAG 2.2 und den Vorgaben zum Google Consent Mode – im Einzelnen in der
+[README des Kerns](https://github.com/KLXM/consent_kit_base#rechtlicher-rahmen) und in [docs/rechtliches.md](docs/rechtliches.md).
+Grenzen: kein IAB TCF, keine Google-zertifizierte CMP (nicht für AdSense/Ad Manager/AdMob).
+
+## Lizenz
+
+MIT – siehe [LICENSE](LICENSE). Der Kern steht ebenfalls unter MIT.
