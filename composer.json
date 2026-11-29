@@ -4,10 +4,27 @@
     "homepage": "https://github.com/KLXM/consent_kit",
     "type": "redaxo-addon",
     "license": "MIT",
-    "keywords": ["redaxo", "redaxo-addon", "redaxo6", "consent", "cookie", "gdpr", "dsgvo", "consent-mode", "csp"],
+    "keywords": [
+        "redaxo",
+        "redaxo-addon",
+        "redaxo6",
+        "consent",
+        "cookie",
+        "gdpr",
+        "dsgvo",
+        "consent-mode",
+        "csp"
+    ],
     "authors": [
-        {"name": "Thomas Skerbis", "homepage": "https://github.com/skerbis", "role": "Lead"},
-        {"name": "KLXM Crossmedia GmbH", "homepage": "https://klxm.de"}
+        {
+            "name": "Thomas Skerbis",
+            "homepage": "https://github.com/skerbis",
+            "role": "Lead"
+        },
+        {
+            "name": "KLXM Crossmedia GmbH",
+            "homepage": "https://klxm.de"
+        }
     ],
     "support": {
         "issues": "https://github.com/KLXM/consent_kit/issues",
@@ -35,5 +52,8 @@
         "branch-alias": {
             "dev-main": "2.x-dev"
         }
+    },
+    "conflict": {
+        "klxm/consent_kit_base": "<2.0.0-beta.3"
     }
 }
