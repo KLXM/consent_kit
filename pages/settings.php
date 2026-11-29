@@ -31,7 +31,7 @@ $choices = [
     'gcm' => ['auto', 'off'],
 ];
 /** Numbers: setting => [min, max, step] */
-$numbers = ['days' => [1, 400, 1], 'retention' => [0, 36500, 1], 'gcm_wait' => [0, 10000, 50]];
+$numbers = ['days' => [1, 400, 1], 'reject_days' => [0, 400, 1], 'retention' => [0, 36500, 1], 'gcm_wait' => [0, 10000, 50]];
 $links = ['privacy', 'imprint'];
 
 if ('save' === Request::post('func', 'string', '')) {
@@ -110,7 +110,7 @@ $field = static function (string $k) use ($v, $choices, $numbers, $links, $fixed
 $groups = [
     'consent_kit_set_h_display' => ['layout', 'position', 'theme', 'open_mode', 'only_needed', 'banner_groups', 'summary', 'dismiss', 'footer_link', 'trigger'],
     'consent_kit_set_h_legal' => ['privacy', 'imprint'],
-    'consent_kit_set_h_consent' => ['days', 'retention', 'reload', 'consent_id'],
+    'consent_kit_set_h_consent' => ['days', 'reject_days', 'retention', 'reload', 'consent_id'],
     'consent_kit_set_h_signals' => ['gpc', 'gcm', 'gcm_redaction', 'gcm_passthrough', 'gcm_wait'],
     'consent_kit_set_h_advanced' => ['auto_embeds'],
 ];

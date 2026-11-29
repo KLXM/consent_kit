@@ -54,6 +54,6 @@
         }
     },
     "conflict": {
-        "klxm/consent_kit_base": "<2.0.0-beta.3"
+        "klxm/consent_kit_base": "<2.0.0-beta.4"
     }
 }

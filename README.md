@@ -52,6 +52,30 @@ final class Consent extends ConsentKitSettings
 }
 ```
 
+## Für AddOns und Projekte
+
+Andere AddOns und das Projekt binden sich ohne Abhängigkeit im Code an (`class_exists(Consent::class)` reicht als Prüfung):
+
+- **Dienste mitbringen:** eine Klasse mit `#[AsConsentKitService('schluessel')]` in einem beliebigen Paket – sie wird
+  wie die Dienste des Projekts gefunden. Mit dem Schlüssel einer Vorlage genügen die Angaben (`params`), sonst die
+  vollständige Definition (Name, Gruppe, Anbieter, Cookies …).
+- **Einwilligung abfragen (PHP):** `Consent::has('youtube')` – `true`, wenn der Besucher dem Dienst in seiner aktuellen
+  Fassung zugestimmt hat.
+- **Fremde Inhalte als 2-Klick-Platzhalter:** `Consent::embed('youtube', $iframeHtml, ['title' => 'Trailer'])`;
+  `Consent::embeddableServices()` listet die Dienste für eine Auswahl im eigenen Element. Der Inhalt steht bis zur
+  Einwilligung nur im inerten `<template>`.
+- **Link „Datenschutz-Einstellungen“:** `Consent::settingsLink()`; fluid bekommt ihn über `FLUID_LEGAL_LINKS` von selbst.
+- **Erweiterungspunkte:** `CONSENT_KIT_CONFIG` (Konfiguration des Hinweises vor der Ausgabe, Parameter `build`) und
+  `CONSENT_KIT_SAVED` (gespeicherte Entscheidung: Aktion, erlaubte und abgelehnte Dienste, Stand, Domain, Sprache).
+- **JavaScript:** `cmsConsent.has('youtube')`, `cmsConsent.onChange(fn)` bzw. das Ereignis `consentkit:change` am
+  `document`, `cmsConsent.open('settings')`.
+- **Eigene Content Security Policy:** `Consent::cspSources()` liefert die Hosts der Dienste, in die der Besucher
+  eingewilligt hat; `Consent::cspMerge($header)` fügt sie in eine vorhandene Richtlinie ein:
+
+```php
+header('Content-Security-Policy: ' . Consent::cspMerge("default-src 'self'; script-src 'self' 'nonce-" . Response::getNonce() . "'"));
+```
+
 ## Konsole
 
 | Befehl | |

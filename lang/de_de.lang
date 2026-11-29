@@ -186,6 +186,8 @@ consent_kit_set_privacy = Datenschutzerklärung
 consent_kit_set_privacy_note = Leer = Seite aus den Einstellungen der Website (fluid), falls vorhanden.
 consent_kit_set_imprint = Impressum
 consent_kit_set_days = Gültigkeit der Entscheidung (Tage, höchstens 400)
+consent_kit_set_reject_days = Gültigkeit einer Ablehnung (Tage, 0 = wie oben)
+consent_kit_set_reject_days_note = Gilt, wenn kein optionaler Dienst erlaubt wurde. Vorbereitet für den „Digital Omnibus“ der EU (noch kein geltendes Recht): Nach einer Ablehnung soll eine Zeit lang nicht erneut gefragt werden – Kommission 6 Monate, Rat laut Berichten 4 Monate.
 consent_kit_set_retention = Aufbewahrung des Protokolls (Tage, 0 = nie löschen)
 consent_kit_set_reload = Seite nach Widerruf neu laden (bereits geladene Skripte lassen sich nur so sicher stoppen)
 consent_kit_set_consent_id = Kennung im Cookie speichern (verknüpft die Einträge eines Besuchers im Protokoll)

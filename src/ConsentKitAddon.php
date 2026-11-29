@@ -43,6 +43,7 @@ final class ConsentKitAddon extends Addon
         Perm::register();
         Ports::register(new RexStore(), new RexTexts(), new RexLinks(), new RexContext(), new RexTheme(), new Sanitizer(), new Embeds());
         self::configureFromClasses();
+        self::refreshCore();
         // Open Cookie Database: a copy loaded on the page „Werkzeuge“ wins over the bundled one
         if (is_file(Tools::catalogFile())) {
             Catalog::useFile(Tools::catalogFile());
@@ -60,6 +61,13 @@ final class ConsentKitAddon extends Addon
             Asset::addJsFile(Ports::context()->asset('js/consent.js'), [Asset::JS_DEFERED => true]);
             Asset::addJsFile(Ports::context()->asset('design.mjs'), [Asset::JS_MODULE => true]);
         }
+
+        // extension points for other addons: CONSENT_KIT_CONFIG (frontend configuration before output, params build)
+        // and CONSENT_KIT_SAVED (readonly, a saved decision: id, action, accepted, rejected, revision, domain, lang)
+        Config::filter(static fn (array $config, array $build): array => (array) Extension::dispatch(new ExtensionPoint('CONSENT_KIT_CONFIG', $config, ['build' => $build])));
+        Config::listen(static function (array $entry): void {
+            Extension::dispatch(new ExtensionPoint('CONSENT_KIT_SAVED', $entry, readonly: true));
+        });
 
         // fluid: „Datenschutz-Einstellungen“ next to imprint and privacy policy (setting footer_link)
         Extension::register('FLUID_LEGAL_LINKS', static function (ExtensionPoint $ep): array {
@@ -144,7 +152,28 @@ final class ConsentKitAddon extends Addon
     /** Web component and stylesheet of the shared core into the public assets of the addon */
     public static function publishCore(): void
     {
-        $base = dirname((string) new ReflectionClass(Ports::class)->getFileName(), 2) . '/assets';
-        Dir::copy($base, self::instance()->getAssetsPath());
+        Dir::copy(self::coreAssets(), self::instance()->getAssetsPath());
+    }
+
+    /**
+     * After an update of klxm/consent_kit_base (composer update) the public copies are outdated: the copies keep the
+     * modification time of their source (File::copy), so a different time means a new core – three stat calls per request.
+     */
+    private static function refreshCore(): void
+    {
+        $src = self::coreAssets();
+        foreach (['js/consent.js', 'js/consent-ui.mjs', 'css/consent.css'] as $file) {
+            $dst = self::instance()->getAssetsPath($file);
+            if (!is_file($dst) || @filemtime($src . '/' . $file) !== @filemtime($dst)) {
+                self::publishCore();
+
+                return;
+            }
+        }
+    }
+
+    private static function coreAssets(): string
+    {
+        return dirname((string) new ReflectionClass(Ports::class)->getFileName(), 2) . '/assets';
     }
 }

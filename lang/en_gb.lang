@@ -186,6 +186,8 @@ consent_kit_set_privacy = Privacy policy
 consent_kit_set_privacy_note = Empty = page from the website settings (fluid), if available.
 consent_kit_set_imprint = Imprint
 consent_kit_set_days = Validity of the decision (days, at most 400)
+consent_kit_set_reject_days = Validity of a rejection (days, 0 = as above)
+consent_kit_set_reject_days_note = Applies when no optional service was allowed. Prepared for the EU "Digital Omnibus" (not yet law): after a rejection, visitors should not be asked again for a while – Commission 6 months, Council reportedly 4 months.
 consent_kit_set_retention = Retention of the log (days, 0 = never delete)
 consent_kit_set_reload = Reload the page after withdrawal (the only safe way to stop scripts already loaded)
 consent_kit_set_consent_id = Store an ID in the cookie (links the entries of one visitor in the log)

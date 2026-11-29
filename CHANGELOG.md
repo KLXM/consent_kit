@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.0.0-beta.3 – 2026-11-29
+
+- Verlangt klxm/consent_kit_base ≥ 2.0.0-beta.4.
+- Dateien des Kerns (JS/CSS) werden nach einem Update von consent_kit_base automatisch neu veröffentlicht – bisher nur bei der Installation, Websites lieferten danach weiter die alten Dateien aus.
+- Für andere AddOns: Erweiterungspunkte `CONSENT_KIT_CONFIG` und `CONSENT_KIT_SAVED`; README-Abschnitt „Für AddOns und Projekte“ (Dienste per Attribut aus jedem Paket, `Consent::has()`, `Consent::embed()`, JS-API, eigene CSP mit `Consent::cspMerge()`).
+- Einstellungen: „Gültigkeit einer Ablehnung“ (`reject_days`), vorbereitet für den Digital Omnibus.
+- Platzhalter nennen Drittland und Datenschutzerklärung des Anbieters (Kern).
+- Import aus REDAXO 5 im Browser getestet; fehlende Angaben kommen aus der Vorlage (Kern).
+- Prüfliste (`docs/rechtliches.md`) und Arbeitsliste aktualisiert.
+
 ## 2.0.0-beta.2 – 2026-11-29
 
 - Verlangt klxm/consent_kit_base ≥ 2.0.0-beta.3.
