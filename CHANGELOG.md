@@ -2,6 +2,12 @@
 
 ## Unveröffentlicht
 
+- Backend wie in REDAXO 5 (nur Komponenten des Cores, kein eigenes CSS, kein zusätzliches JavaScript): Reiter mit Icons – Dienste, Einstellungen, Design (bisher „Gestaltung“), Texte, Protokoll, Werkzeuge und rechts außen Hilfe. Der Reiter „Status“ entfällt.
+- Dienste: Einstieg „In drei Schritten startklar“ (solange Rechtslinks oder Dienste fehlen), Status-Kasten in Spalten (Hinweis eingebunden, Hinweis je Website, Datenschutzerklärung/Impressum, Warnungen „Notwendig“, unvollständige Dienste, Widerruf erreichbar – jeweils mit Link), eine Tabelle mit Kopfzeile je Gruppe: Status-Schalter Online/Offline wie in der Struktur (unvollständige Dienste nicht einschaltbar), Name mit Schlüssel, Hinweise als Badges, Cookies/Speicher, Drittland, Knöpfe für Reihenfolge innerhalb der Gruppe, Bearbeiten und Löschen.
+- Dienst hinzufügen als eigene Ansicht: Vorlagen als Karten mit Suche und Filter nach Gruppe (serverseitig), Zahl der Einträge, Beschreibung, „Hinzufügen“ führt direkt zum Bearbeiten; „Eigener Dienst“ als erste Karte, bereits angelegte Vorlagen markiert.
+- Neue Seite „Texte“: alle Texte des Hinweises und die Gruppen je Sprache der Website als Felder (leer = mitgelieferter Text, als Platzhalter sichtbar). Das JSON-Feld „Eigene Texte“ und die Einleitungsfelder unter „Einstellungen“ entfallen; vorhandene Einleitungen werden beim Speichern der Texte übernommen.
+- Neue Seite „Hilfe“: Einstieg, Dienste, Platzhalter, Module, Konfiguration im Code, Konsole, rechtlicher Hinweis, Vorlagen einreichen.
+- Werkzeuge: zusätzlich Export/Import der Dienste als Vorlagen-Datei, „Alle erneut fragen“ und die Übersicht wie `consent:status` (bisher unter „Dienste“ bzw. „Status“).
 - Gestaltung: echte Farbwähler neben jedem Farbfeld (in beide Richtungen verbunden; leeres Feld = Wert der Website, der Farbwähler zeigt ihn an; Knopf „Website-Wert“ leert das Feld wieder). Ohne JavaScript bleiben die Textfelder wie bisher.
 - Gestaltung: Live-Vorschau wie in REDAXO 5 – der echte Hinweis mit den Diensten und Texten der Website (Sprache des Backends bzw. Startsprache), umschaltbar Hinweis/Einstellungen, hell/dunkel und Form; Farben und Maße wirken sofort (CSS-Variablen per CSSOM), Kontrastprüfung und CSS-Block rechnen mit. Klicks in der Vorschau setzen kein Cookie und werden nicht protokolliert. Skripte nur auf dieser Seite (`assets/design.mjs`, `consent.js` des Kerns).
 - Kern: `Consent::previewConfig()` liefert die Konfiguration für die Vorschau (ohne aktiven optionalen Dienst mit Beispielgruppe).

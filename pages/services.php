@@ -1,11 +1,13 @@
 <?php
 
 /**
- * Services: list by group (active, complete, origin), switch on/off, delete, create from a preset, editor for all
- * fields, export/import as preset file ({"services": […]}) and "ask everybody again".
+ * Services (as in REDAXO 5): setup steps and status box, one table with a header row per group, status switch,
+ * order within the group, edit and delete; „Dienst hinzufügen“ as a view of its own (presets as cards with search
+ * and group filter, server side) and the editor for all fields. Export/import and „ask everybody again“: page „Werkzeuge“.
  */
 
 use Klxm\ConsentKit\Backend\ServiceInput;
+use Klxm\ConsentKit\Backend\Status;
 use Klxm\ConsentKit\Backend\Ui;
 use Klxm\ConsentKitBase\Compiler;
 use Klxm\ConsentKitBase\Config;
@@ -15,9 +17,25 @@ use Klxm\ConsentKitBase\Presets;
 use Klxm\ConsentKitBase\Schema;
 use Redaxo\Core\Filesystem\Url;
 use Redaxo\Core\Http\Request;
-use Redaxo\Core\Http\Response;
 use Redaxo\Core\Security\CsrfToken;
+use Redaxo\Core\View\Component\Alert;
+use Redaxo\Core\View\Component\AlertType;
 use Redaxo\Core\View\Component\BadgeVariant;
+use Redaxo\Core\View\Component\Button;
+use Redaxo\Core\View\Component\ButtonGroup;
+use Redaxo\Core\View\Component\ButtonVariant;
+use Redaxo\Core\View\Component\Breakpoint;
+use Redaxo\Core\View\Component\Grid;
+use Redaxo\Core\View\Component\GridColumn;
+use Redaxo\Core\View\Component\GridColumnRule;
+use Redaxo\Core\View\Component\GridColumnWidth;
+use Redaxo\Core\View\Component\GridGap;
+use Redaxo\Core\View\Component\GridLayoutSplit;
+use Redaxo\Core\View\Component\GridLayoutTiles;
+use Redaxo\Core\View\Component\GridTileSize;
+use Redaxo\Core\View\Component\Section;
+use Redaxo\Core\View\Html;
+use Redaxo\Core\View\HtmlAttributes;
 use Redaxo\Core\View\Message;
 
 use function Redaxo\Core\View\escape;
@@ -30,23 +48,6 @@ $id = Request::get('id', 'int', 0);
 $codeKey = Request::get('key', 'string', '');
 $errors = [];
 $posted = null;
-$report = null;
-
-// ---------------------------------------------------------------- downloads (GET with CSRF token in the address)
-
-if ('export' === $view) {
-    if (!$csrf->isValid()) {
-        echo Message::error(Ui::t('consent_kit_csrf'));
-        $view = '';
-    } else {
-        $list = $id > 0 ? array_filter([$store->service($id)]) : $store->services();
-        $json = (string) json_encode(['services' => array_values(array_map(Presets::fromService(...), $list))], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-        $name = 1 === count($list) && $id > 0 ? 'consent-service-' . reset($list)['skey'] : 'consent-services-' . date('Y-m-d');
-        Response::cleanOutputBuffers();
-        Response::sendResource($json, 'application/json; charset=utf-8', null, null, 'attachment', $name . '.json');
-        exit;
-    }
-}
 
 // ---------------------------------------------------------------- actions (POST)
 
@@ -70,6 +71,28 @@ if ('' !== $func) {
                     }
                     break;
 
+                case 'up':
+                case 'down':
+                    // order within the group: swap with the neighbour, then number the group 1…n (stored services only)
+                    $s = $store->service($postId);
+                    if (null === $s) {
+                        echo Message::error(Ui::t('consent_kit_service_missing'));
+                        break;
+                    }
+                    $group = array_values(array_filter($store->services(), static fn (array $x): bool => $x['grp'] === $s['grp']));
+                    $pos = array_search($s['id'], array_column($group, 'id'), true);
+                    $to = false === $pos ? false : $pos + ('up' === $func ? -1 : 1);
+                    if (false !== $to && isset($group[$to])) {
+                        [$group[$pos], $group[$to]] = [$group[$to], $group[$pos]];
+                        foreach ($group as $n => $x) {
+                            if ((int) $x['prio'] !== $n + 1) {
+                                $store->saveService((int) $x['id'], ['prio' => $n + 1]);
+                            }
+                        }
+                        echo Message::success(Ui::t('consent_kit_moved', (string) $s['name']));
+                    }
+                    break;
+
                 case 'delete':
                     $s = $store->service($postId);
                     if (null !== $s) {
@@ -83,6 +106,7 @@ if ('' !== $func) {
                     $newId = ServiceInput::fromPreset(Request::post('preset', 'string', ''));
                     if (null === $newId) {
                         echo Message::error(Ui::t('consent_kit_preset_missing'));
+                        $view = 'add';
                     } else {
                         echo Message::success(Ui::t('consent_kit_preset_created'));
                         $view = 'edit';
@@ -107,36 +131,14 @@ if ('' !== $func) {
                         echo Message::success(Ui::t('consent_kit_service_saved'));
                     }
                     break;
-
-                case 'import':
-                    $file = $_FILES['file']['tmp_name'] ?? '';
-                    if (!is_string($file) || !is_uploaded_file($file) || (int) ($_FILES['file']['size'] ?? 0) > 2 * 1024 * 1024) {
-                        echo Message::error(Ui::t('consent_kit_import_nofile'));
-                        break;
-                    }
-                    $report = Presets::import((string) file_get_contents($file), (string) ($_FILES['file']['name'] ?? 'presets.json'), Request::post('overwrite', 'bool', false));
-                    $created = [];
-                    if (Request::post('create', 'bool', false)) {
-                        foreach ($report['imported'] as $k) {
-                            if (null === $store->serviceByKey($k) && null !== ServiceInput::fromPreset($k)) {
-                                $created[] = $k;
-                            }
-                        }
-                    }
-                    $report['created'] = $created;
-                    echo Message::info(Ui::t('consent_kit_import_done', count($report['imported']), count($created), count($report['skipped'])));
-                    break;
-
-                case 'reask':
-                    Consent::bumpEpoch();
-                    echo Message::success(Ui::t('consent_kit_reask_done'));
-                    break;
             }
         } catch (Throwable $e) {
             echo Message::error(escape($e->getMessage()));
         }
     }
 }
+
+$backButton = static fn (): string => (string) new Button(Ui::raw('consent_kit_back'), Url::currentBackendPage(), 'back', small: true)->render();
 
 // ---------------------------------------------------------------- editor
 
@@ -160,7 +162,7 @@ if ('edit' === $view && isset($s)) {
     $domains = Compiler::domains();
     $preset = '' !== (string) $s['preset'] ? Presets::get((string) $s['preset']) : null;
 
-    echo '<p><a class="rex-button" data-size="sm" href="' . escape(Url::currentBackendPage()) . '">← ' . Ui::t('consent_kit_back_services') . '</a></p>';
+    echo '<p>' . $backButton() . '</p>';
     if ($readonly) {
         echo Message::info(Ui::t('consent_kit_service_from_code'));
     }
@@ -285,7 +287,7 @@ if ('edit' === $view && isset($s)) {
     } else {
         echo Ui::form($csrf, 'save', '<input type="hidden" name="id" value="' . $sid . '">' . $body
             . '<p>' . Ui::button(Ui::t('consent_kit_save'), 'primary')
-            . ($sid > 0 ? ' <a class="rex-button" href="' . escape(Url::currentBackendPage(['func' => 'export', 'id' => $sid] + $csrf->getUrlParams())) . '">' . Ui::t('consent_kit_export_one') . '</a>' : '') . '</p>', ['novalidate' => true]);
+            . ($sid > 0 ? ' <a class="rex-button" href="' . escape(Url::backendPage('consent_kit/tools', ['func' => 'export', 'id' => $sid] + CsrfToken::factory('consent_kit_tools')->getUrlParams())) . '">' . Ui::t('consent_kit_export_one') . '</a>' : '') . '</p>', ['novalidate' => true]);
         if ($sid > 0) {
             echo Ui::form($csrf, 'delete', '<input type="hidden" name="id" value="' . $sid . '">'
                 . Ui::button(Ui::t('consent_kit_delete'), 'danger', ['data-size' => 'sm', 'data-confirm' => Ui::raw('consent_kit_delete_confirm', (string) $s['name'])]));
@@ -295,92 +297,207 @@ if ('edit' === $view && isset($s)) {
     return;
 }
 
+// ---------------------------------------------------------------- add a service: presets as cards (search and filter by GET)
+
+$codeServices = Config::codeServices();
+
+if ('add' === $view) {
+    $q = trim(Request::get('q', 'string', ''));
+    $grp = Request::get('grp', 'string', '');
+    $grp = isset(Schema::GROUPS[$grp]) ? $grp : '';
+
+    $presets = Presets::all();
+    $order = array_flip(array_keys(Schema::GROUPS));
+    uasort($presets, static fn (array $a, array $b): int => strnatcasecmp((string) $a['name'], (string) $b['name']));
+    $hits = array_filter($presets, static function (array $p, string $k) use ($q, $grp, $adminLang): bool {
+        if ('' !== $grp && ($p['group'] ?? '') !== $grp) {
+            return false;
+        }
+        if ('' === $q) {
+            return true;
+        }
+        $hay = $k . ' ' . $p['name'] . ' ' . Compiler::pick((array) ($p['description'] ?? []), $adminLang) . ' ' . ($p['provider'] ?? '');
+
+        return false !== mb_stripos($hay, $q);
+    }, ARRAY_FILTER_USE_BOTH);
+
+    // search field and group filter: a plain GET form and links, no script
+    $filterLinks = [new Button(Ui::raw('consent_kit_filter_all'), Url::currentBackendPage(['func' => 'add', 'q' => '' !== $q ? $q : null]),
+        attributes: new HtmlAttributes(['aria-current' => '' === $grp ? 'true' : null]))];
+    foreach (Schema::GROUPS as $gk => [$gname]) {
+        $filterLinks[] = new Button(Ui::coreRaw($gname), Url::currentBackendPage(['func' => 'add', 'grp' => $gk, 'q' => '' !== $q ? $q : null]),
+            attributes: new HtmlAttributes(['aria-current' => $gk === $grp ? 'true' : null]));
+    }
+    $search = '<form method="get" action="' . escape(Url::backendController()) . '">'
+        . '<input type="hidden" name="page" value="consent_kit/services"><input type="hidden" name="func" value="add">'
+        . ('' !== $grp ? '<input type="hidden" name="grp" value="' . escape($grp) . '">' : '')
+        . Ui::field(Ui::t('consent_kit_preset_search'), (string) new Grid([
+            new GridColumn(Html::raw(Ui::input('q', $q, 'ck-preset-q', ['type' => 'search', 'spellcheck' => 'false', 'autocomplete' => 'off']))),
+            new GridColumn(new Button(Ui::raw('consent_kit_search'), icon: 'search', hiddenLabel: true, type: 'submit'), [new GridColumnRule(Breakpoint::Xs, GridColumnWidth::Auto)]),
+        ], new GridLayoutSplit(), GridGap::Small)->render(), 'ck-preset-q')
+        . '</form>'
+        . new ButtonGroup($filterLinks)->render()
+        . '<p class="rex-u-text-muted">' . Ui::t('consent_kit_preset_results', count($hits)) . '</p>';
+
+    $cards = [];
+    if ('' === $q && '' === $grp) {
+        $cards[] = new Section(
+            title: Ui::raw('consent_kit_custom_service'),
+            body: Html::raw('<p>' . Ui::t('consent_kit_custom_service_text') . '</p>'),
+            footer: new Button(Ui::raw('consent_kit_custom_service_create'), Url::currentBackendPage(['func' => 'edit', 'id' => 0]), 'add'),
+            headingLevel: 3,
+        );
+    }
+    foreach ($hits as $k => $p) {
+        $k = (string) $k;
+        $exists = null !== $store->serviceByKey($k) || isset($codeServices[$k]);
+        $n = count((array) ($p['items'] ?? []));
+        $meta = Ui::badge(Ui::coreRaw((string) (Schema::GROUPS[(string) ($p['group'] ?? '')][0] ?? 'Statistik')))
+            . ' <span class="rex-u-text-muted">' . (1 === $n ? Ui::t('consent_kit_entries_count_one') : Ui::t('consent_kit_entries_count', $n)) . '</span>'
+            . ('own' === ($p['origin'] ?? '') ? ' ' . Ui::badge(Ui::raw('consent_kit_origin_own_preset'), BadgeVariant::Info) : '')
+            . ($exists ? ' ' . Ui::badge(Ui::raw('consent_kit_preset_exists'), BadgeVariant::Success) : '');
+        $cards[] = new Section(
+            title: (string) $p['name'],
+            body: Html::raw('<p>' . $meta . '</p><p>' . escape(Compiler::pick((array) ($p['description'] ?? []), $adminLang)) . '</p>'),
+            footer: Html::raw(Ui::form($csrf, 'create_preset', '<input type="hidden" name="preset" value="' . escape($k) . '">'
+                . new Button(Ui::raw('consent_kit_add_button'), icon: 'add', variant: $exists ? ButtonVariant::Secondary : ButtonVariant::Success, type: 'submit',
+                    attributes: new HtmlAttributes(['aria-label' => Ui::raw('consent_kit_add_one', (string) $p['name']), 'title' => $exists ? Ui::raw('consent_kit_preset_exists_note') : null]))->render())),
+            headingLevel: 3,
+        );
+    }
+
+    echo new Section(
+        title: Ui::raw('consent_kit_add'),
+        body: Html::raw($search . ([] === $cards ? '<p>' . Ui::t('consent_kit_preset_none') . '</p>' : new Grid($cards, new GridLayoutTiles(GridTileSize::Medium))->render())
+            . '<p class="rex-field-note">' . Ui::t('consent_kit_preset_disclaimer') . '</p>'),
+        options: Html::raw($backButton()),
+    )->render();
+
+    return;
+}
+
 // ---------------------------------------------------------------- list
 
 $all = Config::services();
-$codeServices = Config::codeServices();
+
+// setup in three steps, as long as something is missing
+if (Status::needsSetup()) {
+    echo new Alert(Html::raw('<p><strong>' . Ui::t('consent_kit_onboarding_title') . '</strong></p><ol>'
+        . '<li>' . Ui::raw('consent_kit_onboarding_1', escape(Url::backendPage('consent_kit/settings'))) . '</li>'
+        . '<li>' . Ui::raw('consent_kit_onboarding_2', escape(Url::currentBackendPage(['func' => 'add']))) . '</li>'
+        . '<li>' . Ui::raw('consent_kit_onboarding_3', escape(Url::backendPage('consent_kit/design'))) . '</li></ol>'), AlertType::Info)->render();
+}
+
+// status box in columns
+$checks = array_map(static fn (array $c): Html => Html::raw('<p>' . Status::icon($c[0]) . $c[1] . '</p>'), Status::items());
+echo Ui::section(Ui::raw('consent_kit_checklist'), (string) new Grid($checks, new GridLayoutTiles(GridTileSize::Medium))->render());
+
+echo '<div class="rex-button-toolbar">' . new Button(Ui::raw('consent_kit_add'), Url::currentBackendPage(['func' => 'add']), 'add', ButtonVariant::Primary)->render() . '</div>';
+
+// warnings „Necessary“ over all websites
+$necessary = [];
+if (Consent::enabled()) {
+    foreach (array_keys(Compiler::domains()) as $d) {
+        try {
+            $necessary += Consent::necessaryIssues(Compiler::build((string) $d));
+        } catch (Throwable) {
+        }
+    }
+}
+
 $byGroup = [];
 foreach ($all as $s) {
     $byGroup[(string) $s['grp']][] = $s;
 }
-$list = '<table class="rex-table"><thead><tr><th>' . Ui::t('consent_kit_f_name') . '</th><th>' . Ui::t('consent_kit_f_key') . '</th><th>' . Ui::t('consent_kit_f_group') . '</th><th>'
-    . Ui::t('consent_kit_col_active') . '</th><th>' . Ui::t('consent_kit_col_complete') . '</th><th>' . Ui::t('consent_kit_origin') . '</th><th><span class="rex-u-visually-hidden">' . Ui::t('consent_kit_col_actions') . '</span></th></tr></thead>';
-foreach (Schema::GROUPS as $gk => [$gname]) {
-    if (empty($byGroup[$gk])) {
-        continue;
+
+$cols = ['consent_kit_col_status', 'consent_kit_col_service', 'consent_kit_entries', 'consent_kit_f_third_country_short'];
+$list = '<table class="rex-table"><thead><tr>';
+foreach ($cols as $c) {
+    $list .= '<th scope="col">' . Ui::t($c) . '</th>';
+}
+$list .= '<th scope="col"><span class="rex-u-visually-hidden">' . Ui::t('consent_kit_col_actions') . '</span></th></tr></thead>';
+
+$small = static fn (string $label, string $icon, array $attrs = [], ?string $url = null, ButtonVariant $variant = ButtonVariant::Secondary): Button
+    => new Button($label, $url, $icon, $variant, small: true, hiddenLabel: true, type: 'submit', attributes: new HtmlAttributes($attrs + ['title' => $label]));
+
+foreach (Schema::GROUPS as $gk => [$gname, $gdesc, $required]) {
+    $list .= '<tbody><tr class="rex-u-mark"><td colspan="5"><strong>' . Ui::core($gname) . '</strong> <code>' . escape($gk) . '</code>'
+        . ($required ? ' ' . Ui::badge(Ui::raw('consent_kit_required'), BadgeVariant::Neutral) . ' <small class="rex-u-text-muted">(' . Ui::t('consent_kit_always_active') . ')</small>' : '')
+        . ' <small class="rex-u-text-muted">' . Ui::core($gdesc) . '</small></td></tr>';
+    $rows = $byGroup[$gk] ?? [];
+    if ([] === $rows) {
+        $list .= '<tr><td colspan="5"><em class="rex-u-text-muted">' . Ui::t('consent_kit_group_empty') . '</em></td></tr>';
     }
-    $list .= '<tbody><tr><th colspan="7" scope="colgroup">' . Ui::core($gname) . '</th></tr>';
-    foreach ($byGroup[$gk] as $s) {
+    // only stored services can be moved; the neighbours are the stored services of the group
+    $stored = array_values(array_filter($rows, static fn (array $s): bool => empty($s['code'])));
+    $storedIds = array_column($stored, 'id');
+    foreach ($rows as $s) {
         $isCode = !empty($s['code']);
+        $name = (string) $s['name'];
         $complete = Compiler::isComplete($s);
-        $editUrl = $isCode ? Url::currentBackendPage(['func' => 'edit', 'key' => (string) $s['skey']]) : Url::currentBackendPage(['func' => 'edit', 'id' => (int) $s['id']]);
-        $actions = '';
+        $editUrl = Status::editUrl((string) $s['skey']);
+        if (!$isCode) {
+            $editUrl = Url::currentBackendPage(['func' => 'edit', 'id' => (int) $s['id']]);
+        }
+        $hidden = '<input type="hidden" name="id" value="' . (int) ($s['id'] ?? 0) . '">';
+
+        // status as in the structure of the core: online/offline, switched by POST
+        $label = $s['active'] ? Ui::raw('consent_kit_active') : Ui::raw('consent_kit_inactive');
+        $class = $s['active'] ? 'rex-u-online' : 'rex-u-offline';
+        $icon = '<i class="rex-icon rex-icon-' . ($s['active'] ? 'online' : 'offline') . '" aria-hidden="true"></i> ';
         if ($isCode) {
-            $actions = '<small>' . Ui::t('consent_kit_from_code') . (null !== $store->serviceByKey((string) $s['skey']) ? ' · ' . Ui::t('consent_kit_overrides_db') : '') . '</small>'
-                . ' <a class="rex-button" data-size="sm" href="' . escape($editUrl) . '">' . Ui::t('consent_kit_show') . '</a>';
+            $status = '<span class="' . $class . ' rex-u-text-muted">' . $icon . escape($label) . '</span>';
+        } elseif (!$s['active'] && !$complete) {
+            $status = '<span class="' . $class . ' rex-u-text-muted">' . $icon . escape($label) . '</span><br><small class="rex-u-text-muted">' . Ui::t('consent_kit_status_cannot') . '</small>';
+        } else {
+            $status = Ui::form($csrf, 'toggle', $hidden . new Button($label, icon: $s['active'] ? 'online' : 'offline', variant: ButtonVariant::Link, type: 'submit',
+                attributes: new HtmlAttributes(['class' => $class, 'aria-label' => Ui::raw($s['active'] ? 'consent_kit_switch_off_one' : 'consent_kit_switch_on_one', $name)]))->render());
+        }
+
+        $badges = '';
+        if (!$complete) {
+            $badges .= ' ' . Ui::badge(Ui::raw('consent_kit_incomplete'), BadgeVariant::Warning);
+        }
+        if ($isCode) {
+            $badges .= ' ' . Ui::badge(Ui::raw('consent_kit_from_code'), BadgeVariant::Info)
+                . (null !== $store->serviceByKey((string) $s['skey']) ? ' <small class="rex-u-text-muted">' . Ui::t('consent_kit_overrides_db') . '</small>' : '');
+        }
+        if (isset($necessary[(string) $s['skey']])) {
+            $badges .= ' ' . Ui::badge(Ui::raw('consent_kit_necessary_warn'), BadgeVariant::Danger);
+        }
+
+        $n = count((array) $s['items']);
+        $pos = array_search($s['id'] ?? null, $storedIds, true);
+        if ($isCode) {
+            $actions = new ButtonGroup([
+                $small(Ui::raw('consent_kit_move_up'), 'up', ['disabled' => true]),
+                $small(Ui::raw('consent_kit_move_down'), 'down', ['disabled' => true]),
+                $small(Ui::raw('consent_kit_show_one', $name), 'view', [], $editUrl),
+                $small(Ui::raw('consent_kit_delete_one', $name), 'delete', ['disabled' => true]),
+            ], small: true)->render();
         } else {
             // one form per row: the pressed button names the action
-            $actions = '<form method="post" action="' . escape(Url::currentBackendPage()) . '">' . $csrf->getHiddenField() . '<input type="hidden" name="id" value="' . (int) $s['id'] . '">'
-                . '<div class="rex-button-toolbar">'
-                . Ui::button($s['active'] ? Ui::t('consent_kit_switch_off') : Ui::t('consent_kit_switch_on'), '', ['name' => 'func', 'value' => 'toggle', 'data-size' => 'sm', 'aria-label' => Ui::raw($s['active'] ? 'consent_kit_switch_off_one' : 'consent_kit_switch_on_one', (string) $s['name'])])
-                . '<a class="rex-button" data-size="sm" href="' . escape($editUrl) . '">' . Ui::t('consent_kit_edit') . '</a>'
-                . Ui::button('✕', 'danger', ['name' => 'func', 'value' => 'delete', 'data-size' => 'sm', 'aria-label' => Ui::raw('consent_kit_delete_one', (string) $s['name']), 'data-confirm' => Ui::raw('consent_kit_delete_confirm', (string) $s['name'])])
-                . '</div></form>';
+            $actions = '<form method="post" action="' . escape(Url::currentBackendPage()) . '">' . $csrf->getHiddenField() . $hidden . new ButtonGroup([
+                $small(Ui::raw('consent_kit_move_up_one', $name), 'up', ['name' => 'func', 'value' => 'up', 'disabled' => 0 === $pos]),
+                $small(Ui::raw('consent_kit_move_down_one', $name), 'down', ['name' => 'func', 'value' => 'down', 'disabled' => $pos === count($stored) - 1]),
+                $small(Ui::raw('consent_kit_edit_one', $name), 'edit', [], $editUrl),
+                $small(Ui::raw('consent_kit_delete_one', $name), 'delete', ['name' => 'func', 'value' => 'delete', 'data-confirm' => Ui::raw('consent_kit_delete_confirm', $name)]),
+            ], small: true)->render() . '</form>';
         }
+
         $list .= '<tr>'
-            . '<td data-title="' . Ui::t('consent_kit_f_name') . '"><a href="' . escape($editUrl) . '">' . escape((string) $s['name']) . '</a></td>'
-            . '<td data-title="' . Ui::t('consent_kit_f_key') . '"><code>' . escape((string) $s['skey']) . '</code></td>'
-            . '<td data-title="' . Ui::t('consent_kit_f_group') . '">' . Ui::core($gname) . '</td>'
-            . '<td data-title="' . Ui::t('consent_kit_col_active') . '">' . Ui::badge($s['active'] ? Ui::raw('consent_kit_yes') : Ui::raw('consent_kit_no'), $s['active'] ? BadgeVariant::Success : BadgeVariant::Neutral) . '</td>'
-            . '<td data-title="' . Ui::t('consent_kit_col_complete') . '">' . Ui::badge($complete ? Ui::raw('consent_kit_complete') : Ui::raw('consent_kit_incomplete'), $complete ? BadgeVariant::Success : BadgeVariant::Warning) . '</td>'
-            . '<td data-title="' . Ui::t('consent_kit_origin') . '">' . escape(ServiceInput::origin($s)) . '</td>'
+            . '<td data-title="' . Ui::t('consent_kit_col_status') . '">' . $status . '</td>'
+            . '<td data-title="' . Ui::t('consent_kit_col_service') . '"><a href="' . escape($editUrl) . '"><strong>' . escape($name) . '</strong></a> <code>' . escape((string) $s['skey']) . '</code>' . $badges . '</td>'
+            . '<td data-title="' . Ui::t('consent_kit_entries') . '">' . $n . '</td>'
+            . '<td data-title="' . Ui::t('consent_kit_f_third_country_short') . '">' . ('' !== trim((string) $s['third_country']) ? escape((string) $s['third_country']) : '<span class="rex-u-text-muted">–</span>') . '</td>'
             . '<td class="rex-table-action">' . $actions . '</td>'
             . '</tr>';
     }
     $list .= '</tbody>';
 }
 $list .= '</table>';
+
+echo Ui::section('', $list, table: true);
 if ([] === $all) {
-    $list = '<p>' . Ui::t('consent_kit_no_services') . '</p>';
+    echo '<p class="rex-u-text-muted">' . Ui::t('consent_kit_no_services') . '</p>';
 }
-
-// presets grouped by group; existing keys are marked (a further instance gets a numbered key)
-$options = [];
-foreach (Presets::all() as $k => $p) {
-    $g = Ui::coreRaw((string) (Schema::GROUPS[(string) ($p['group'] ?? '')][0] ?? 'Statistik'));
-    $label = (string) $p['name'] . ('own' === ($p['origin'] ?? '') ? ' – ' . Ui::raw('consent_kit_origin_own_preset') : '')
-        . (null !== $store->serviceByKey((string) $k) || isset($codeServices[$k]) ? ' – ' . Ui::raw('consent_kit_preset_exists') : '');
-    $options[$g][(string) $k] = $label;
-}
-$order = array_map(static fn (array $g): string => Ui::coreRaw($g[0]), array_values(Schema::GROUPS));
-uksort($options, static fn (string $a, string $b): int => (array_search($a, $order, true) ?: 0) <=> (array_search($b, $order, true) ?: 0));
-foreach ($options as &$opts) {
-    asort($opts, SORT_NATURAL | SORT_FLAG_CASE);
-}
-unset($opts);
-$add = Ui::form($csrf, 'create_preset', Ui::field(Ui::t('consent_kit_preset'), Ui::select('preset', $options, '', 'ck-preset', ['required' => true]), 'ck-preset', Ui::t('consent_kit_preset_note_add', count(Presets::all())))
-    . '<p>' . Ui::button(Ui::t('consent_kit_preset_create'), 'primary') . ' <a class="rex-button" href="' . escape(Url::currentBackendPage(['func' => 'edit', 'id' => 0])) . '">' . Ui::t('consent_kit_service_new') . '</a></p>');
-
-$io = '<p><a class="rex-button" href="' . escape(Url::currentBackendPage(['func' => 'export'] + $csrf->getUrlParams())) . '">' . Ui::t('consent_kit_export') . '</a></p>'
-    . '<p class="rex-field-note">' . Ui::t('consent_kit_export_note') . '</p>'
-    . Ui::form($csrf, 'import', Ui::field(Ui::t('consent_kit_import_file'), '<input type="file" id="ck-import" name="file" accept=".json,application/json" required>', 'ck-import', Ui::t('consent_kit_import_note'))
-        . Ui::check('create', true, Ui::t('consent_kit_import_create')) . Ui::check('overwrite', false, Ui::t('consent_kit_import_overwrite'))
-        . '<p>' . Ui::button(Ui::t('consent_kit_import')) . '</p>', ['enctype' => 'multipart/form-data']);
-if (null !== $report) {
-    $io .= '<p>' . Ui::t('consent_kit_import_file_saved', (string) $report['file']) . '</p>';
-    if ([] !== $report['skipped']) {
-        $io .= '<ul>' . implode('', array_map(static fn (string $x): string => '<li>' . escape($x) . '</li>', $report['skipped'])) . '</ul>';
-    }
-}
-$own = Presets::ownFiles();
-if ([] !== $own) {
-    $io .= '<p>' . Ui::t('consent_kit_own_presets') . '</p><ul>' . implode('', array_map(static fn (array $f): string => '<li><code>' . escape($f['file']) . '</code> – ' . escape(implode(', ', $f['keys'])) . '</li>', $own)) . '</ul>';
-}
-
-$reask = '<p>' . Ui::t('consent_kit_reask_note', Consent::epoch()) . '</p>'
-    . Ui::form($csrf, 'reask', Ui::button(Ui::t('consent_kit_reask'), 'warning', ['data-confirm' => Ui::raw('consent_kit_reask_confirm')]));
-
-echo Ui::section(Ui::raw('consent_kit_services_title', count($all)), $list, table: [] !== $all);
-echo Ui::section(Ui::raw('consent_kit_add'), $add);
-echo Ui::section(Ui::raw('consent_kit_io'), $io, true, null === $report);
-echo Ui::section(Ui::raw('consent_kit_reask'), $reask, true, true);

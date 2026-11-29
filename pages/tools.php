@@ -2,8 +2,9 @@
 
 /**
  * Tools of the shared core: cookie scanner (consent-scan.mjs → API function consent_kit_scan → Http::scan), Open Cookie
- * Database (state, download on request, search) and imports (consent_manager tables, exports as JSON). Everything that
- * changes data is a POST form with CSRF token; imported or created services always start inactive.
+ * Database (state, download on request, search), imports (consent_manager tables, exports as JSON), services as preset
+ * file (export/import), „ask everybody again“ and the overview of `consent:status`. Everything that changes data is a POST
+ * form with CSRF token; imported or created services always start inactive.
  */
 
 use Klxm\ConsentKit\Api\ScanApi;
@@ -17,12 +18,15 @@ use Klxm\ConsentKitBase\Import\ConsentManager;
 use Klxm\ConsentKitBase\Import\Json;
 use Klxm\ConsentKitBase\Import\Services;
 use Klxm\ConsentKitBase\Ports;
+use Klxm\ConsentKitBase\Presets;
 use Klxm\ConsentKitBase\Scanner;
 use Klxm\ConsentKitBase\Schema;
 use Redaxo\Core\Content\Article;
 use Redaxo\Core\Filesystem\Url;
 use Redaxo\Core\Http\Request;
+use Redaxo\Core\Http\Response;
 use Redaxo\Core\Security\CsrfToken;
+use Redaxo\Core\View\Component\Button;
 use Redaxo\Core\View\Message;
 
 use function Redaxo\Core\View\escape;
@@ -30,6 +34,23 @@ use function Redaxo\Core\View\escape;
 $csrf = CsrfToken::factory('consent_kit_tools');
 $store = Ports::store();
 $func = Request::post('func', 'string', '');
+$presetReport = null; // report of a preset file import
+
+// ---------------------------------------------------------------- export as preset file (GET with CSRF token in the address)
+
+if ('export' === Request::get('func', 'string', '')) {
+    if (!$csrf->isValid()) {
+        echo Message::error(Ui::t('consent_kit_csrf'));
+    } else {
+        $id = Request::get('id', 'int', 0);
+        $services = $id > 0 ? array_filter([$store->service($id)]) : $store->services();
+        $json = (string) json_encode(['services' => array_values(array_map(Presets::fromService(...), $services))], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        $name = 1 === count($services) && $id > 0 ? 'consent-service-' . reset($services)['skey'] : 'consent-services-' . date('Y-m-d');
+        Response::cleanOutputBuffers();
+        Response::sendResource($json, 'application/json; charset=utf-8', null, null, 'attachment', $name . '.json');
+        exit;
+    }
+}
 $scanReport = null;   // Scanner::report() of the names posted by tools.mjs
 $foundJson = '';
 $importReport = null; // report of an import check, with the form to confirm it
@@ -177,6 +198,31 @@ try {
             $importConfirm = 'json_save';
             break;
 
+            // ---------- preset file: stored as own preset, missing services created on request (inactive)
+        case 'preset_import':
+            $file = $_FILES['file']['tmp_name'] ?? '';
+            if (!is_string($file) || !is_uploaded_file($file) || (int) ($_FILES['file']['size'] ?? 0) > 2 * 1024 * 1024) {
+                echo Message::error(Ui::t('consent_kit_import_nofile'));
+                break;
+            }
+            $presetReport = Presets::import((string) file_get_contents($file), (string) ($_FILES['file']['name'] ?? 'presets.json'), Request::post('overwrite', 'bool', false));
+            $created = [];
+            if (Request::post('create', 'bool', false)) {
+                foreach ($presetReport['imported'] as $k) {
+                    if (null === $store->serviceByKey($k) && null !== ServiceInput::fromPreset($k)) {
+                        $created[] = $k;
+                    }
+                }
+            }
+            echo Message::info(Ui::t('consent_kit_import_done', count($presetReport['imported']), count($created), count($presetReport['skipped'])));
+            break;
+
+            // ---------- ask everybody again
+        case 'reask':
+            Consent::bumpEpoch();
+            echo Message::success(Ui::t('consent_kit_reask_done'));
+            break;
+
         case 'json_save':
             $raw = Tools::verify(Request::post('data', 'string', ''), Request::post('data_sig', 'string', ''));
             if (null === $raw) {
@@ -309,3 +355,29 @@ $import .= '<h3>' . Ui::t('consent_kit_tools_json') . '</h3>'
         . '<p>' . Ui::button(Ui::t('consent_kit_tools_json_check')) . '</p>', ['enctype' => 'multipart/form-data']);
 $import .= '<p class="rex-field-note">' . Ui::t('consent_kit_tools_import_note') . '</p>';
 echo Ui::section(Ui::raw('consent_kit_tools_import'), $import, true, null === $importReport && !in_array($func, ['cm_save', 'json_save'], true));
+
+// ---------------------------------------------------------------- services as preset file
+
+$io = '<p>' . new Button(Ui::raw('consent_kit_export'), Url::currentBackendPage(['func' => 'export'] + $csrf->getUrlParams()), 'download')->render() . '</p>'
+    . '<p class="rex-field-note">' . Ui::t('consent_kit_export_note') . '</p>'
+    . Ui::form($csrf, 'preset_import', Ui::field(Ui::t('consent_kit_import_file'), '<input type="file" id="ck-import" name="file" accept=".json,application/json" required>', 'ck-import', Ui::t('consent_kit_import_note'))
+        . Ui::check('create', true, Ui::t('consent_kit_import_create')) . Ui::check('overwrite', false, Ui::t('consent_kit_import_overwrite'))
+        . '<p>' . Ui::button(Ui::t('consent_kit_import')) . '</p>', ['enctype' => 'multipart/form-data']);
+if (null !== $presetReport) {
+    $io .= '<p>' . Ui::t('consent_kit_import_file_saved', (string) $presetReport['file']) . '</p>' . $list($presetReport['skipped']);
+}
+$ownPresets = Presets::ownFiles();
+if ([] !== $ownPresets) {
+    $io .= '<p>' . Ui::t('consent_kit_own_presets') . '</p><ul>' . implode('', array_map(static fn (array $f): string => '<li><code>' . escape($f['file']) . '</code> – ' . escape(implode(', ', $f['keys'])) . '</li>', $ownPresets)) . '</ul>';
+}
+echo Ui::section(Ui::raw('consent_kit_io'), $io, true, null === $presetReport);
+
+// ---------------------------------------------------------------- ask everybody again
+
+echo Ui::section(Ui::raw('consent_kit_reask'), '<p>' . Ui::t('consent_kit_reask_note', Consent::epoch()) . '</p>'
+    . Ui::form($csrf, 'reask', Ui::button(Ui::t('consent_kit_reask'), 'warning', ['data-confirm' => Ui::raw('consent_kit_reask_confirm')])), true, 'reask' !== $func);
+
+// ---------------------------------------------------------------- overview as on the console
+
+echo Ui::section(Ui::raw('consent_kit_status_lines'), '<pre><code>' . escape(implode("\n", Consent::statusLines())) . '</code></pre>'
+    . '<p class="rex-field-note">' . Ui::t('consent_kit_status_cli') . '</p>', true, true);

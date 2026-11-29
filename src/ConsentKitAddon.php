@@ -54,7 +54,7 @@ final class ConsentKitAddon extends Addon
             Asset::addJsFile(Ports::context()->asset('js/consent-scan.mjs'), [Asset::JS_MODULE => true]);
             Asset::addJsFile(Ports::context()->asset('tools.mjs'), [Asset::JS_MODULE => true]);
         }
-        // page „Gestaltung“: live preview with the web component of the core (consent.js loads consent-ui.mjs itself,
+        // page „Design“: live preview with the web component of the core (consent.js loads consent-ui.mjs itself,
         // configuration from the page as JSON with cfg.preview) plus colour pickers and live variables (design.mjs)
         if ('consent_kit/design' === $page) {
             Asset::addJsFile(Ports::context()->asset('js/consent.js'), [Asset::JS_DEFERED => true]);
@@ -112,8 +112,15 @@ final class ConsentKitAddon extends Addon
         $main = new MainPage('addons', 'consent_kit', I18n::msg('consent_kit_title'));
         $main->setIcon('rex-icon fa-solid fa-cookie-bite');
         $main->setRequiredPermissions(Perm::MANAGE);
-        foreach (['services', 'settings', 'design', 'tools', 'log', 'status'] as $p) {
-            $main->addSubpage(new Page($p, I18n::msg('consent_kit_page_' . $p)));
+        // tabs as in REDAXO 5: icons, „Hilfe“ on the right
+        $icons = ['services' => 'fa-cubes', 'settings' => 'fa-sliders', 'design' => 'fa-paintbrush', 'texts' => 'fa-font',
+            'log' => 'fa-rectangle-list', 'tools' => 'fa-wrench', 'help' => 'fa-book'];
+        foreach ($icons as $p => $icon) {
+            $page = new Page($p, I18n::msg('consent_kit_page_' . $p))->setIcon('rex-icon fa-solid ' . $icon);
+            if ('help' === $p) {
+                $page->setItemAttr('data-align', 'end');
+            }
+            $main->addSubpage($page);
         }
 
         yield $main;
