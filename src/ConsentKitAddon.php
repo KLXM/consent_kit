@@ -56,10 +56,17 @@ final class ConsentKitAddon extends Addon
                 $editing = class_exists(\Klxm\Fluid\Editing::class) && \Klxm\Fluid\Editing::active();
                 $id = Article::getCurrentId();
 
-                return Consent::filterHtml((string) $ep->subject, [
+                $html = (string) $ep->subject;
+                // setting „auto_embeds“: iframes/<oembed> of known services (also from other addons) → 2-click placeholder
+                if (!$editing && !empty(Consent::settings()['auto_embeds'])) {
+                    $html = Consent::filterEmbeds($html);
+                }
+
+                return Consent::filterHtml($html, [
                     'editing' => $editing,
                     'page' => $id ? ['id' => $id] : null,
                     'loggedIn' => null !== Core::getUser(),
+                    'nonce' => \Redaxo\Core\Http\Response::getNonce(),
                 ]);
             }, ExtensionLevel::Late);
         }

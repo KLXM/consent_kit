@@ -9,4 +9,5 @@
 - Backend: Dienste (aus Vorlage, eigene, aus dem Code nur lesend; Export/Import; alle erneut fragen), Einstellungen, Gestaltung mit Kontrastprüfung, Protokoll mit Kennzahlen, CSV und Stand, Status mit Warnungen.
 - Modul „Externer Inhalt (mit Einwilligung)“ für Karten, Beiträge, Podcasts und Buchungen – mit und ohne fluid.
 - fluid: „Datenschutz-Einstellungen“ unter „Rechtliches“ (Extension Point `FLUID_LEGAL_LINKS`).
+- Modul „Dienste und Cookies (Übersicht)“ für die Datenschutzerklärung; Einstellung „Einbettungen automatisch absichern“ (iframes/oEmbed bekannter Dienste → Platzhalter); eigene Texte je Sprache (JSON); Consent Mode abschaltbar; Skript mit CSP-Nonce.
 - Konsole: `consent:add`, `consent:status`, `consent:selftest`, `consent:purge` (täglich als Cronjob).
