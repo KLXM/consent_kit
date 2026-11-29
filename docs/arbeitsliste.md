@@ -19,7 +19,7 @@ Stand 2026-11-29. Gemeinsamer Kern: [klxm/consent_kit_base](https://github.com/K
 - [x] Hülle: Tabellen, Ports (Store, Texts, Links, Context, Theme), Endpunkte (routes oder API-Funktionen), Hinweis im `<head>`
 - [x] Konsole `consent:selftest`, `consent:status`, `consent:purge` (+ Cronjob 03:50), `consent:add`
 - [x] Ende-zu-Ende lokal: Hinweis in fluid-Farben, Speichern → Cookie per Set-Cookie + Protokoll ohne IP, fremde Seite → 403
-- [ ] Konfiguration über Klassen (Dienste, Einstellungen, Gestaltung)
+- [x] Konfiguration über Klassen: `#[AsConsentKitService]` (Dienste), `#[AsConsentKitSettings]` (Einstellungen, Gestaltung); Vorrang Code > Datenbank > Vorlage (Kern: `Config`)
 - [ ] Backend: Dienste (Liste, Bearbeiten, Vorlagen, Varianten), Einstellungen, Gestaltung mit Kontrastprüfung, Protokoll mit CSV, Status
 - [ ] fluid: Element „Externer Inhalt (mit Einwilligung)“, Fußlink „Datenschutz-Einstellungen“, Video/Karte über `cmsConsent`
 - [ ] TipTap: Einbettungen (`data-consent-service`) über den Kern

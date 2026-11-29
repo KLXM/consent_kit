@@ -8,6 +8,7 @@ use Klxm\ConsentKit\Port\RexStore;
 use Klxm\ConsentKit\Port\RexTexts;
 use Klxm\ConsentKit\Port\RexTheme;
 use Klxm\ConsentKitBase\Basic\Embeds;
+use Klxm\ConsentKitBase\Config;
 use Klxm\ConsentKitBase\Basic\Sanitizer;
 use Klxm\ConsentKitBase\Consent;
 use Klxm\ConsentKitBase\Ports;
@@ -16,6 +17,7 @@ use Redaxo\Core\Addon\Addon;
 use Redaxo\Core\Addon\OwnedSchema;
 use Redaxo\Core\Backend\MainPage;
 use Redaxo\Core\Backend\Page;
+use Redaxo\Core\ClassDiscovery;
 use Redaxo\Core\Content\Article;
 use Redaxo\Core\Core;
 use Redaxo\Core\ExtensionPoint\Extension;
@@ -36,6 +38,7 @@ final class ConsentKitAddon extends Addon
     {
         Perm::register();
         Ports::register(new RexStore(), new RexTexts(), new RexLinks(), new RexContext(), new RexTheme(), new Sanitizer(), new Embeds());
+        self::configureFromClasses();
 
         if (!Core::isBackend()) {
             // Configuration as JSON + one script in <head> – only if a service needs consent (late: after fluid's head)
@@ -76,6 +79,21 @@ final class ConsentKitAddon extends Addon
         }
 
         yield $main;
+    }
+
+    /** Services and settings from classes of the project and other addons (#[AsConsentKitService], #[AsConsentKitSettings]) */
+    private static function configureFromClasses(): void
+    {
+        $discovery = ClassDiscovery::getInstance();
+        foreach ($discovery->discoverByAttribute(AsConsentKitService::class, ConsentKitService::class) as $class => $attr) {
+            /** @var AsConsentKitService $attr */
+            Config::service($attr->key, new $class()->definition());
+        }
+        foreach (array_keys($discovery->discoverByAttribute(AsConsentKitSettings::class, ConsentKitSettings::class)) as $class) {
+            $c = new $class();
+            Config::settings($c->settings());
+            Config::design($c->design());
+        }
     }
 
     /** Web component and stylesheet of the shared core into the public assets of the addon */
