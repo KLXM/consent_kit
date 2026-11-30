@@ -20,7 +20,7 @@ unter „Rechtliches“, Videos und Text-Editor fragen die Einwilligung ab) – 
 - **Google Consent Mode v2**, Global Privacy Control, „Hinweis nur, wenn nötig“.
 - **Nachweis:** Protokoll ohne IP-Adresse, Stand mit Texten und Darstellung, CSV, Aufbewahrung per Cronjob.
 - **Übersicht für die Datenschutzerklärung** – Modul „Dienste und Cookies“, immer aktuell.
-- **CSP ohne Inline-Code** (Skript mit Nonce), Endpunkte unter `/consent/…` mit [klxm/routes](https://github.com/KLXM/routes), sonst als API-Funktionen.
+- **CSP ohne Inline-Code** (Skript mit Nonce), Endpunkte als API-Funktionen des Cores.
 
 ## Installation
 

@@ -21,7 +21,7 @@ in the legal line, videos and the text editor ask for consent) – but runs with
 - **Google Consent Mode v2**, Global Privacy Control, "notice only when needed".
 - **Proof:** log without IP address, revision with texts and presentation, CSV, retention via cron job.
 - **Overview for the privacy policy** – module "Services and cookies", always up to date.
-- **CSP without inline code** (script with nonce), endpoints under `/consent/…` with [klxm/routes](https://github.com/KLXM/routes), otherwise as API functions.
+- **CSP without inline code** (script with nonce), endpoints as API functions of the core.
 
 ## Installation
 

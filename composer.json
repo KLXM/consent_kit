@@ -36,7 +36,6 @@
         "klxm/consent_kit_base": "^2.0@beta"
     },
     "suggest": {
-        "klxm/routes": "Clean endpoint addresses (/consent/…) and one banner per website/domain",
         "klxm/fluid": "Banner colours from the design of the kit, editing on the website",
         "klxm/tiptap": "Embeds in rich text wait for consent"
     },
