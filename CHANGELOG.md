@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.0.0-beta.4 – 2026-12-03
+
+- Verlangt klxm/consent_kit_base ≥ 2.0.0-beta.5 (nach dem Update `composer update` und `migrate`, die Dateien des Kerns werden neu veröffentlicht).
+- Datenschutzerklärung, Impressum und „Einwilligung widerrufen“ stehen in Hinweis und Einstellungen immer sichtbar in der Fußzeile, in normaler Größe (Kern).
+- Scroll-Hinweis und schmaler Scrollbalken in eigener Farbe (`--ck-scrollbar`, `--ck-dark-scrollbar`, `--ck-scrollbar-size`); die Box nutzt auf breiten Fenstern die volle Höhe (Kern).
+- Widerruf löscht auch Cookies mit angehängter Kennung, etwa `_pk_id.3.ab12` von Matomo (Kern).
+- Platzhalter: Vorschaubild über `Consent::embed($key, $html, ['poster' => '/media/standbild.jpg'])` und Gestaltung über `--ck-embed-*` (Kern).
+
 ## 2.0.0-beta.3 – 2026-11-29
 
 - Verlangt klxm/consent_kit_base ≥ 2.0.0-beta.4.
