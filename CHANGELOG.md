@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.0-beta.6 – 2026-12-03
+
+- **Vorschaubild für YouTube und Vimeo:** Platzhalter ohne eigenes Bild zeigen das Standbild des Videos. Der Server lädt es einmal über den eigenen Endpunkt (`rex-api-call=consent_kit_thumb`, nur signierte Adressen) und legt es in den Assets des AddOns ab; der Browser fragt vor der Einwilligung nie beim Anbieter an. Gilt für das Modul „Externer Inhalt“, `Consent::embed()`, automatisch abgesicherte Einbettungen und AddOns, die den Platzhalter nutzen.
+- Neue Einstellung unter „Erweitert“: **Vorschaubild für YouTube und Vimeo** (Standard an).
+- Verlangt klxm/consent_kit_base ≥ 2.0.0-beta.6.
+
 ## 2.0.0-beta.5 – 2026-12-03
 
 - Modul „Externer Inhalt“: neues Feld **Vorschaubild** aus dem Medienpool – es liegt abgedunkelt hinter dem Platzhalter und kommt von der eigenen Website, nicht vom Anbieter.

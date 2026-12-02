@@ -67,8 +67,12 @@ final class EmbedModule extends Module
             return '';   // unknown service or address outside its embed hosts: show nothing
         }
         $iframe = '<iframe src="' . escape($this->url) . '" title="' . escape($this->label) . '" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';
-        $html = Consent::embed($this->service, $iframe, ['title' => $this->title ?: $this->label, 'ratio' => $this->ratio,
-            'poster' => null !== $this->poster && str_starts_with((string) $this->poster->type, 'image/') ? $this->poster->getUrl() : '']);
+        $options = ['title' => $this->title ?: $this->label, 'ratio' => $this->ratio];
+        // own image from the media pool; without it the core shows the still of YouTube/Vimeo (setting video_poster)
+        if (null !== $this->poster && str_starts_with((string) $this->poster->type, 'image/')) {
+            $options['poster'] = $this->poster->getUrl();
+        }
+        $html = Consent::embed($this->service, $iframe, $options);
 
         return '<figure class="consent-kit-embed">' . ('' !== $this->title ? '<h2>' . escape($this->title) . '</h2>' : '')
             . $html . ('' !== $this->caption ? '<figcaption>' . escape($this->caption) . '</figcaption>' : '') . '</figure>';

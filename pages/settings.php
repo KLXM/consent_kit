@@ -112,7 +112,7 @@ $groups = [
     'consent_kit_set_h_legal' => ['privacy', 'imprint'],
     'consent_kit_set_h_consent' => ['days', 'reject_days', 'retention', 'reload', 'consent_id'],
     'consent_kit_set_h_signals' => ['gpc', 'gcm', 'gcm_redaction', 'gcm_passthrough', 'gcm_wait'],
-    'consent_kit_set_h_advanced' => ['auto_embeds'],
+    'consent_kit_set_h_advanced' => ['auto_embeds', 'video_poster'],
 ];
 $body = '';
 foreach ($groups as $h => $keys) {

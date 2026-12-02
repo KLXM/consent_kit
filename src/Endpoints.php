@@ -19,6 +19,7 @@ final class Endpoints
         match (true) {
             'save' === $rest => self::save(),
             'style.css' === $rest => self::send(Http::style($_GET)),
+            'thumb' === $rest => self::send(Http::thumbnail($_GET)),
             str_starts_with($rest, 'js/') => self::send(Http::code(substr($rest, 3), $_GET)),
             default => self::send([404, ['Content-Type' => 'text/plain; charset=utf-8'], 'Not found']),
         };

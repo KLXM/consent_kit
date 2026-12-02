@@ -7,6 +7,7 @@ use Klxm\ConsentKit\Port\RexLinks;
 use Klxm\ConsentKit\Port\RexStore;
 use Klxm\ConsentKit\Port\RexTexts;
 use Klxm\ConsentKit\Port\RexTheme;
+use Klxm\ConsentKit\Port\RexThumbnails;
 use Klxm\ConsentKit\Backend\Tools;
 use Klxm\ConsentKitBase\Basic\Embeds;
 use Klxm\ConsentKitBase\Catalog;
@@ -42,6 +43,7 @@ final class ConsentKitAddon extends Addon
     {
         Perm::register();
         Ports::register(new RexStore(), new RexTexts(), new RexLinks(), new RexContext(), new RexTheme(), new Sanitizer(), new Embeds());
+        Ports::registerThumbnails(new RexThumbnails());   // stills of YouTube/Vimeo behind placeholders
         self::configureFromClasses();
         self::refreshCore();
         // Open Cookie Database: a copy loaded on the page „Werkzeuge“ wins over the bundled one
