@@ -64,6 +64,7 @@ Andere AddOns und das Projekt binden sich ohne Abhängigkeit im Code an (`class_
 - **Einwilligung abfragen (PHP):** `Consent::has('youtube')` – `true`, wenn der Besucher dem Dienst in seiner aktuellen
   Fassung zugestimmt hat.
 - **Fremde Inhalte als 2-Klick-Platzhalter:** `Consent::embed('youtube', $iframeHtml, ['title' => 'Trailer'])`;
+  mit Vorschaubild `['poster' => '/media/standbild.jpg']` (eigene Adresse, nie das Bild des Anbieters). Gestaltung über `--ck-embed-radius`, `--ck-embed-overlay`, `--ck-embed-blur` und weitere `--ck-embed-*`; Scrollbalken des Hinweises über `--ck-scrollbar`, `--ck-scrollbar-size`.
   `Consent::embeddableServices()` listet die Dienste für eine Auswahl im eigenen Element. Der Inhalt steht bis zur
   Einwilligung nur im inerten `<template>`.
 - **Link „Datenschutz-Einstellungen“:** `Consent::settingsLink()`; fluid bekommt ihn über `FLUID_LEGAL_LINKS` von selbst.

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.0-beta.5 – 2026-12-03
+
+- Modul „Externer Inhalt“: neues Feld **Vorschaubild** aus dem Medienpool – es liegt abgedunkelt hinter dem Platzhalter und kommt von der eigenen Website, nicht vom Anbieter.
+- README: Vorschaubild und Gestaltungsvariablen der Platzhalter und des Scrollbalkens.
+
 ## 2.0.0-beta.4 – 2026-12-03
 
 - Verlangt klxm/consent_kit_base ≥ 2.0.0-beta.5 (nach dem Update `composer update` und `migrate`, die Dateien des Kerns werden neu veröffentlicht).

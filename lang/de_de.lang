@@ -16,6 +16,8 @@ consent_kit_module_url = Adresse zum Einbetten (https://…)
 consent_kit_module_url_note = Embed-Adresse des Anbieters; ihr Host muss beim Dienst unter „Domains eingebetteter Inhalte“ stehen.
 consent_kit_module_label = Beschreibung für Screenreader (Titel des iframes)
 consent_kit_module_ratio = Format
+consent_kit_module_poster = Vorschaubild (optional)
+consent_kit_module_poster_note = Bild aus dem Medienpool hinter dem Platzhalter, etwa ein Standbild. Es kommt von dieser Website, nicht vom Anbieter – vor der Einwilligung fließen so keine Daten.
 consent_kit_module_caption = Bildunterschrift (optional)
 
 consent_kit_not_ready = Die Tabellen von consent_kit fehlen noch. Bitte „bin/console migrate“ ausführen.

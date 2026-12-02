@@ -16,6 +16,8 @@ consent_kit_module_url = Address to embed (https://…)
 consent_kit_module_url_note = The provider's embed address; its host must be one of the service's embed hosts.
 consent_kit_module_label = Description for screen readers (iframe title)
 consent_kit_module_ratio = Format
+consent_kit_module_poster = Preview image (optional)
+consent_kit_module_poster_note = Image from the media pool behind the placeholder, e.g. a still. It comes from this website, not from the provider, so no data flows before consent.
 consent_kit_module_caption = Caption (optional)
 
 consent_kit_not_ready = The tables of consent_kit are missing. Please run „bin/console migrate“.
