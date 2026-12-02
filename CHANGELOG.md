@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.0-beta.7 – 2026-12-03
+
+- Verlangt klxm/consent_kit_base ≥ 2.0.0-beta.7: Platzhalter mit Vorschaubild wachsen auf schmalen Bildschirmen wieder mit dem Inhalt (vorher waren Titel und dritte Schaltfläche abgeschnitten), Inhalt standardmäßig zentriert (`--ck-embed-align: start` für linksbündig).
+
 ## 2.0.0-beta.6 – 2026-12-03
 
 - **Vorschaubild für YouTube und Vimeo:** Platzhalter ohne eigenes Bild zeigen das Standbild des Videos. Der Server lädt es einmal über den eigenen Endpunkt (`rex-api-call=consent_kit_thumb`, nur signierte Adressen) und legt es in den Assets des AddOns ab; der Browser fragt vor der Einwilligung nie beim Anbieter an. Gilt für das Modul „Externer Inhalt“, `Consent::embed()`, automatisch abgesicherte Einbettungen und AddOns, die den Platzhalter nutzen.
