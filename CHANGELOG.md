@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.0-beta.8 – 2026-12-11
+
+- Angepasst an REDAXO-Core #6853: Die Seiten „Dienste“ und „Werkzeuge“ liefen mit dem neuen Core auf einen Fehler. Die Dienste-Liste zeigt den Status jetzt als Schalter wie die Struktur des Cores und nutzt dessen Aktionen: Bearbeiten sichtbar, Verschieben und Löschen im Menü „…“.
+- Verlangt REDAXO-Core 6.x ab #6853 (10.12.2026).
+
 ## 2.0.0-beta.7 – 2026-12-03
 
 - Verlangt klxm/consent_kit_base ≥ 2.0.0-beta.7: Platzhalter mit Vorschaubild wachsen auf schmalen Bildschirmen wieder mit dem Inhalt (vorher waren Titel und dritte Schaltfläche abgeschnitten), Inhalt standardmäßig zentriert (`--ck-embed-align: start` für linksbündig).

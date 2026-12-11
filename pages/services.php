@@ -18,11 +18,15 @@ use Klxm\ConsentKitBase\Schema;
 use Redaxo\Core\Filesystem\Url;
 use Redaxo\Core\Http\Request;
 use Redaxo\Core\Security\CsrfToken;
+use Redaxo\Core\Translation\I18n;
+use Redaxo\Core\View\Component\Action;
+use Redaxo\Core\View\Component\Actions;
 use Redaxo\Core\View\Component\Alert;
 use Redaxo\Core\View\Component\AlertType;
 use Redaxo\Core\View\Component\BadgeVariant;
 use Redaxo\Core\View\Component\Button;
 use Redaxo\Core\View\Component\ButtonGroup;
+use Redaxo\Core\View\Component\ButtonSize;
 use Redaxo\Core\View\Component\ButtonVariant;
 use Redaxo\Core\View\Component\Breakpoint;
 use Redaxo\Core\View\Component\Grid;
@@ -33,7 +37,9 @@ use Redaxo\Core\View\Component\GridGap;
 use Redaxo\Core\View\Component\GridLayoutSplit;
 use Redaxo\Core\View\Component\GridLayoutTiles;
 use Redaxo\Core\View\Component\GridTileSize;
+use Redaxo\Core\View\Component\IconName;
 use Redaxo\Core\View\Component\Section;
+use Redaxo\Core\View\Component\StatusToggle;
 use Redaxo\Core\View\Html;
 use Redaxo\Core\View\HtmlAttributes;
 use Redaxo\Core\View\Message;
@@ -138,7 +144,7 @@ if ('' !== $func) {
     }
 }
 
-$backButton = static fn (): string => (string) new Button(Ui::raw('consent_kit_back'), Url::currentBackendPage(), 'back', small: true)->render();
+$backButton = static fn (): string => (string) new Button(Ui::raw('consent_kit_back'), Url::currentBackendPage(), IconName::Back, size: ButtonSize::Small)->render();
 
 // ---------------------------------------------------------------- editor
 
@@ -333,7 +339,7 @@ if ('add' === $view) {
         . ('' !== $grp ? '<input type="hidden" name="grp" value="' . escape($grp) . '">' : '')
         . Ui::field(Ui::t('consent_kit_preset_search'), (string) new Grid([
             new GridColumn(Html::raw(Ui::input('q', $q, 'ck-preset-q', ['type' => 'search', 'spellcheck' => 'false', 'autocomplete' => 'off']))),
-            new GridColumn(new Button(Ui::raw('consent_kit_search'), icon: 'search', hiddenLabel: true, type: 'submit'), [new GridColumnRule(Breakpoint::Xs, GridColumnWidth::Auto)]),
+            new GridColumn(new Button(Ui::raw('consent_kit_search'), icon: IconName::Search, hiddenLabel: true, type: 'submit'), [new GridColumnRule(Breakpoint::Xs, GridColumnWidth::Auto)]),
         ], new GridLayoutSplit(), GridGap::Small)->render(), 'ck-preset-q')
         . '</form>'
         . new ButtonGroup($filterLinks)->render()
@@ -344,7 +350,7 @@ if ('add' === $view) {
         $cards[] = new Section(
             title: Ui::raw('consent_kit_custom_service'),
             body: Html::raw('<p>' . Ui::t('consent_kit_custom_service_text') . '</p>'),
-            footer: new Button(Ui::raw('consent_kit_custom_service_create'), Url::currentBackendPage(['func' => 'edit', 'id' => 0]), 'add'),
+            footer: new Button(Ui::raw('consent_kit_custom_service_create'), Url::currentBackendPage(['func' => 'edit', 'id' => 0]), IconName::Add),
             headingLevel: 3,
         );
     }
@@ -360,7 +366,7 @@ if ('add' === $view) {
             title: (string) $p['name'],
             body: Html::raw('<p>' . $meta . '</p><p>' . escape(Compiler::pick((array) ($p['description'] ?? []), $adminLang)) . '</p>'),
             footer: Html::raw(Ui::form($csrf, 'create_preset', '<input type="hidden" name="preset" value="' . escape($k) . '">'
-                . new Button(Ui::raw('consent_kit_add_button'), icon: 'add', variant: $exists ? ButtonVariant::Secondary : ButtonVariant::Success, type: 'submit',
+                . new Button(Ui::raw('consent_kit_add_button'), icon: IconName::Add, variant: $exists ? ButtonVariant::Secondary : ButtonVariant::Primary, type: 'submit',
                     attributes: new HtmlAttributes(['aria-label' => Ui::raw('consent_kit_add_one', (string) $p['name']), 'title' => $exists ? Ui::raw('consent_kit_preset_exists_note') : null]))->render())),
             headingLevel: 3,
         );
@@ -392,7 +398,7 @@ if (Status::needsSetup()) {
 $checks = array_map(static fn (array $c): Html => Html::raw('<p>' . Status::icon($c[0]) . $c[1] . '</p>'), Status::items());
 echo Ui::section(Ui::raw('consent_kit_checklist'), (string) new Grid($checks, new GridLayoutTiles(GridTileSize::Medium))->render());
 
-echo '<div class="rex-button-toolbar">' . new Button(Ui::raw('consent_kit_add'), Url::currentBackendPage(['func' => 'add']), 'add', ButtonVariant::Primary)->render() . '</div>';
+echo '<div class="rex-button-toolbar">' . new Button(Ui::raw('consent_kit_add'), Url::currentBackendPage(['func' => 'add']), IconName::Add, ButtonVariant::Primary)->render() . '</div>';
 
 // warnings „Necessary“ over all websites
 $necessary = [];
@@ -417,8 +423,9 @@ foreach ($cols as $c) {
 }
 $list .= '<th scope="col"><span class="rex-u-visually-hidden">' . Ui::t('consent_kit_col_actions') . '</span></th></tr></thead>';
 
-$small = static fn (string $label, string $icon, array $attrs = [], ?string $url = null, ButtonVariant $variant = ButtonVariant::Secondary): Button
-    => new Button($label, $url, $icon, $variant, small: true, hiddenLabel: true, type: 'submit', attributes: new HtmlAttributes($attrs + ['title' => $label]));
+// row actions as in the tables of the core: editing visible, the rest in the menu; buttons submit the row's form
+$action = static fn (string $label, IconName $icon, array $attrs = [], ?string $url = null, bool $danger = false, ?string $confirm = null, bool $disabled = false): Action
+    => new Action($label, $url, $icon, danger: $danger, confirm: $confirm, disabled: $disabled, attributes: new HtmlAttributes($attrs + (null === $url ? ['type' => 'submit'] : [])));
 
 foreach (Schema::GROUPS as $gk => [$gname, $gdesc, $required]) {
     $list .= '<tbody><tr class="rex-u-mark"><td colspan="5"><strong>' . Ui::core($gname) . '</strong> <code>' . escape($gk) . '</code>'
@@ -441,17 +448,15 @@ foreach (Schema::GROUPS as $gk => [$gname, $gdesc, $required]) {
         }
         $hidden = '<input type="hidden" name="id" value="' . (int) ($s['id'] ?? 0) . '">';
 
-        // status as in the structure of the core: online/offline, switched by POST
+        // status as in the structure of the core: a pill, switched by POST
         $label = $s['active'] ? Ui::raw('consent_kit_active') : Ui::raw('consent_kit_inactive');
-        $class = $s['active'] ? 'rex-u-online' : 'rex-u-offline';
-        $icon = '<i class="rex-icon rex-icon-' . ($s['active'] ? 'online' : 'offline') . '" aria-hidden="true"></i> ';
         if ($isCode) {
-            $status = '<span class="' . $class . ' rex-u-text-muted">' . $icon . escape($label) . '</span>';
+            $status = (string) new StatusToggle($label, (bool) $s['active'])->render();
         } elseif (!$s['active'] && !$complete) {
-            $status = '<span class="' . $class . ' rex-u-text-muted">' . $icon . escape($label) . '</span><br><small class="rex-u-text-muted">' . Ui::t('consent_kit_status_cannot') . '</small>';
+            $status = new StatusToggle($label, false)->render() . '<br><small class="rex-u-text-muted">' . Ui::t('consent_kit_status_cannot') . '</small>';
         } else {
-            $status = Ui::form($csrf, 'toggle', $hidden . new Button($label, icon: $s['active'] ? 'online' : 'offline', variant: ButtonVariant::Link, type: 'submit',
-                attributes: new HtmlAttributes(['class' => $class, 'aria-label' => Ui::raw($s['active'] ? 'consent_kit_switch_off_one' : 'consent_kit_switch_on_one', $name)]))->render());
+            $status = Ui::form($csrf, 'toggle', $hidden . '<button type="submit" class="rex-status" data-state="' . ($s['active'] ? 'on' : 'off') . '" aria-label="'
+                . escape(Ui::raw($s['active'] ? 'consent_kit_switch_off_one' : 'consent_kit_switch_on_one', $name)) . '">' . escape($label) . '</button>');
         }
 
         $badges = '';
@@ -469,20 +474,18 @@ foreach (Schema::GROUPS as $gk => [$gname, $gdesc, $required]) {
         $n = count((array) $s['items']);
         $pos = array_search($s['id'] ?? null, $storedIds, true);
         if ($isCode) {
-            $actions = new ButtonGroup([
-                $small(Ui::raw('consent_kit_move_up'), 'up', ['disabled' => true]),
-                $small(Ui::raw('consent_kit_move_down'), 'down', ['disabled' => true]),
-                $small(Ui::raw('consent_kit_show_one', $name), 'view', [], $editUrl),
-                $small(Ui::raw('consent_kit_delete_one', $name), 'delete', ['disabled' => true]),
-            ], small: true)->render();
+            $actions = new Actions([$action(I18n::rawMsg('view'), IconName::View, ['aria-label' => Ui::raw('consent_kit_show_one', $name)], $editUrl)])->render();
         } else {
             // one form per row: the pressed button names the action
-            $actions = '<form method="post" action="' . escape(Url::currentBackendPage()) . '">' . $csrf->getHiddenField() . $hidden . new ButtonGroup([
-                $small(Ui::raw('consent_kit_move_up_one', $name), 'up', ['name' => 'func', 'value' => 'up', 'disabled' => 0 === $pos]),
-                $small(Ui::raw('consent_kit_move_down_one', $name), 'down', ['name' => 'func', 'value' => 'down', 'disabled' => $pos === count($stored) - 1]),
-                $small(Ui::raw('consent_kit_edit_one', $name), 'edit', [], $editUrl),
-                $small(Ui::raw('consent_kit_delete_one', $name), 'delete', ['name' => 'func', 'value' => 'delete', 'data-confirm' => Ui::raw('consent_kit_delete_confirm', $name)]),
-            ], small: true)->render() . '</form>';
+            $actions = '<form method="post" action="' . escape(Url::currentBackendPage()) . '">' . $csrf->getHiddenField() . $hidden . new Actions(
+                [$action(I18n::rawMsg('edit'), IconName::Edit, ['aria-label' => Ui::raw('consent_kit_edit_one', $name)], $editUrl)],
+                menu: [
+                    $action(Ui::raw('consent_kit_move_up_one', $name), IconName::Up, ['name' => 'func', 'value' => 'up'], disabled: 0 === $pos),
+                    $action(Ui::raw('consent_kit_move_down_one', $name), IconName::Down, ['name' => 'func', 'value' => 'down'], disabled: $pos === count($stored) - 1),
+                    $action(Ui::raw('consent_kit_delete_one', $name), IconName::Delete, ['name' => 'func', 'value' => 'delete'], danger: true, confirm: Ui::raw('consent_kit_delete_confirm', $name)),
+                ],
+                menuLabel: Ui::raw('consent_kit_col_actions') . ': ' . $name,
+            )->render() . '</form>';
         }
 
         $list .= '<tr>'
