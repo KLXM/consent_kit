@@ -27,6 +27,7 @@ use Redaxo\Core\Http\Request;
 use Redaxo\Core\Http\Response;
 use Redaxo\Core\Security\CsrfToken;
 use Redaxo\Core\View\Component\Button;
+use Redaxo\Core\View\Component\IconName;
 use Redaxo\Core\View\Message;
 
 use function Redaxo\Core\View\escape;
@@ -358,7 +359,7 @@ echo Ui::section(Ui::raw('consent_kit_tools_import'), $import, true, null === $i
 
 // ---------------------------------------------------------------- services as preset file
 
-$io = '<p>' . new Button(Ui::raw('consent_kit_export'), Url::currentBackendPage(['func' => 'export'] + $csrf->getUrlParams()), 'download')->render() . '</p>'
+$io = '<p>' . new Button(Ui::raw('consent_kit_export'), Url::currentBackendPage(['func' => 'export'] + $csrf->getUrlParams()), IconName::Download)->render() . '</p>'
     . '<p class="rex-field-note">' . Ui::t('consent_kit_export_note') . '</p>'
     . Ui::form($csrf, 'preset_import', Ui::field(Ui::t('consent_kit_import_file'), '<input type="file" id="ck-import" name="file" accept=".json,application/json" required>', 'ck-import', Ui::t('consent_kit_import_note'))
         . Ui::check('create', true, Ui::t('consent_kit_import_create')) . Ui::check('overwrite', false, Ui::t('consent_kit_import_overwrite'))
