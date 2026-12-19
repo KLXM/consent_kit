@@ -2,6 +2,7 @@
 
 namespace Klxm\ConsentKit\Backend;
 
+use Klxm\ConsentKitBase\CodeGuard;
 use Klxm\ConsentKitBase\Compiler;
 use Klxm\ConsentKitBase\Config;
 use Klxm\ConsentKitBase\Events;
@@ -31,6 +32,10 @@ final class ServiceInput
     public static function parse(array $in, ?array $old): array
     {
         $errors = [];
+        $code = CodeGuard::allowed();
+        if (!$code) {
+            unset($in['param_defs']);   // placeholder definitions of the stored service apply
+        }
         $id = (int) ($old['id'] ?? 0);
 
         $key = strtolower(trim((string) ($in['skey'] ?? '')));
@@ -85,6 +90,9 @@ final class ServiceInput
                 $params[$k] = $v;
             }
         }
+        foreach (CodeGuard::unsafeParams($params, $code) as $k) {
+            $errors['param_' . $k] = Ui::raw('consent_kit_err_param_chars', $k);
+        }
 
         // storage items: rows of the table, rows marked for removal and rows without a name are dropped
         $rows = [];
@@ -137,6 +145,11 @@ final class ServiceInput
         }
         if (null === $old) {
             $data += ['preset' => '', 'sources' => [], 'verified' => '', 'note' => []];
+        }
+        // without the code permission the stored code stays, whatever was sent
+        $data = CodeGuard::lock($data, $old, $code);
+        if (!$code) {
+            unset($errors['csp_script'], $errors['csp_connect'], $errors['csp_img'], $errors['csp_frame'], $errors['events'], $errors['variants']);
         }
 
         if ($data['active'] && [] === $errors && !Compiler::isComplete(self::probe($data, $old))) {

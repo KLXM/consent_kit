@@ -11,6 +11,7 @@ use Klxm\ConsentKit\Api\ScanApi;
 use Klxm\ConsentKit\Backend\ServiceInput;
 use Klxm\ConsentKit\Backend\Ui;
 use Klxm\ConsentKit\Backend\Tools;
+use Klxm\ConsentKitBase\CodeGuard;
 use Klxm\ConsentKitBase\Catalog;
 use Klxm\ConsentKitBase\Config;
 use Klxm\ConsentKitBase\Consent;
@@ -354,16 +355,17 @@ if (Tools::hasConsentManager()) {
 $import .= '<h3>' . Ui::t('consent_kit_tools_json') . '</h3>'
     . Ui::form($csrf, 'json_check', Ui::field(Ui::t('consent_kit_tools_json_file'), '<input type="file" id="ck-tools-json" name="file" accept=".json,application/json" required>', 'ck-tools-json', Ui::t('consent_kit_tools_json_note'))
         . '<p>' . Ui::button(Ui::t('consent_kit_tools_json_check')) . '</p>', ['enctype' => 'multipart/form-data']);
-$import .= '<p class="rex-field-note">' . Ui::t('consent_kit_tools_import_note') . '</p>';
+$import .= '<p class="rex-field-note">' . Ui::t('consent_kit_tools_import_note') . '</p>'
+    . (CodeGuard::allowed() ? '' : '<p class="rex-field-note">' . Ui::t('consent_kit_code_locked_import') . '</p>');
 echo Ui::section(Ui::raw('consent_kit_tools_import'), $import, true, null === $importReport && !in_array($func, ['cm_save', 'json_save'], true));
 
 // ---------------------------------------------------------------- services as preset file
 
 $io = '<p>' . new Button(Ui::raw('consent_kit_export'), Url::currentBackendPage(['func' => 'export'] + $csrf->getUrlParams()), IconName::Download)->render() . '</p>'
     . '<p class="rex-field-note">' . Ui::t('consent_kit_export_note') . '</p>'
-    . Ui::form($csrf, 'preset_import', Ui::field(Ui::t('consent_kit_import_file'), '<input type="file" id="ck-import" name="file" accept=".json,application/json" required>', 'ck-import', Ui::t('consent_kit_import_note'))
+    . (!CodeGuard::allowed() ? '<p class="rex-field-note">' . Ui::t('consent_kit_code_locked_presets') . '</p>' : Ui::form($csrf, 'preset_import', Ui::field(Ui::t('consent_kit_import_file'), '<input type="file" id="ck-import" name="file" accept=".json,application/json" required>', 'ck-import', Ui::t('consent_kit_import_note'))
         . Ui::check('create', true, Ui::t('consent_kit_import_create')) . Ui::check('overwrite', false, Ui::t('consent_kit_import_overwrite'))
-        . '<p>' . Ui::button(Ui::t('consent_kit_import')) . '</p>', ['enctype' => 'multipart/form-data']);
+        . '<p>' . Ui::button(Ui::t('consent_kit_import')) . '</p>', ['enctype' => 'multipart/form-data']));
 if (null !== $presetReport) {
     $io .= '<p>' . Ui::t('consent_kit_import_file_saved', (string) $presetReport['file']) . '</p>' . $list($presetReport['skipped']);
 }

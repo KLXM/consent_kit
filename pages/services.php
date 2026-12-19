@@ -9,6 +9,7 @@
 use Klxm\ConsentKit\Backend\ServiceInput;
 use Klxm\ConsentKit\Backend\Status;
 use Klxm\ConsentKit\Backend\Ui;
+use Klxm\ConsentKitBase\CodeGuard;
 use Klxm\ConsentKitBase\Compiler;
 use Klxm\ConsentKitBase\Config;
 use Klxm\ConsentKitBase\Consent;
@@ -271,14 +272,24 @@ if ('edit' === $view && isset($s)) {
     foreach (Schema::GCM_SIGNALS as $sig) {
         $gcm .= Ui::check('s[gcm][]', in_array($sig, (array) $s['gcm'], true), '<code>' . escape($sig) . '</code>', false, $sig);
     }
-    $adv = Ui::field(Ui::t('consent_kit_f_gcm'), $gcm, '', Ui::t('consent_kit_f_gcm_note'))
-        . Ui::field(Ui::t('consent_kit_f_embed_hosts'), Ui::textarea('s[embed_hosts]', implode("\n", (array) $s['embed_hosts']), 'ck-embed', 3, ['spellcheck' => 'false', 'placeholder' => "youtube.com\nyoutube-nocookie.com"]), 'ck-embed', Ui::t('consent_kit_f_embed_hosts_note'));
+    $adv = Ui::field(Ui::t('consent_kit_f_gcm'), $gcm, '', Ui::t('consent_kit_f_gcm_note'));
+    $embedHosts = Ui::field(Ui::t('consent_kit_f_embed_hosts'), Ui::textarea('s[embed_hosts]', implode("\n", (array) $s['embed_hosts']), 'ck-embed', 3, ['spellcheck' => 'false', 'placeholder' => "youtube.com\nyoutube-nocookie.com"]), 'ck-embed', Ui::t('consent_kit_f_embed_hosts_note'));
+    $codeLocked = !$readonly && !CodeGuard::allowed();
+    $advCode = '';
     foreach (ServiceInput::CSP as $k => $dir) {
-        $adv .= Ui::field(Ui::t('consent_kit_f_csp', $dir), Ui::textarea('s[csp][' . $k . ']', implode("\n", (array) ($s['csp'][$k] ?? [])), 'ck-csp-' . $k, 2, ['spellcheck' => 'false', 'placeholder' => 'https://*.example.org']), 'ck-csp-' . $k, '', $err('csp_' . $k));
+        $advCode .= Ui::field(Ui::t('consent_kit_f_csp', $dir), Ui::textarea('s[csp][' . $k . ']', implode("\n", (array) ($s['csp'][$k] ?? [])), 'ck-csp-' . $k, 2, ['spellcheck' => 'false', 'placeholder' => 'https://*.example.org']), 'ck-csp-' . $k, '', $err('csp_' . $k));
     }
-    $adv .= Ui::field(Ui::t('consent_kit_f_events'), Ui::textarea('s[events]', ServiceInput::json((array) $s['events']), 'ck-events', 4, ['spellcheck' => 'false', 'placeholder' => '[{"trigger": "click", "target": "a[href^=\"tel:\"]", "event": "lead"}]']), 'ck-events', Ui::t('consent_kit_f_events_note'), $err('events'))
+    $advCode .= Ui::field(Ui::t('consent_kit_f_events'), Ui::textarea('s[events]', ServiceInput::json((array) $s['events']), 'ck-events', 4, ['spellcheck' => 'false', 'placeholder' => '[{"trigger": "click", "target": "a[href^=\"tel:\"]", "event": "lead"}]']), 'ck-events', Ui::t('consent_kit_f_events_note'), $err('events'))
         . Ui::field(Ui::t('consent_kit_f_variants'), Ui::textarea('s[variants]', ServiceInput::json((array) $s['variants']), 'ck-variants', 4, ['spellcheck' => 'false', 'placeholder' => '[{"domain": "", "lang": "en", "params": {"site_id": "7"}}]']), 'ck-variants', Ui::t('consent_kit_f_variants_note', implode(', ', array_keys($domains)), implode(', ', Compiler::languages())), $err('variants'))
         . Ui::field(Ui::t('consent_kit_f_param_defs'), Ui::textarea('s[param_defs]', ServiceInput::json((array) $s['param_defs']), 'ck-defs', 4, ['spellcheck' => 'false', 'placeholder' => '[{"key": "site_id", "label": {"de": "Website-ID", "en": "Site ID"}, "placeholder": "1", "pattern": "^[0-9]+$"}]']), 'ck-defs', Ui::t('consent_kit_f_param_defs_note'), $err('param_defs'));
+    $advCode = $embedHosts . $advCode;
+    // without the code permission: shown, but disabled (nothing is sent, CodeGuard keeps the stored values)
+    $lockedNote = '<p class="rex-field-note">' . Ui::t('consent_kit_code_locked') . '</p>';
+    if ($codeLocked) {
+        $codeHtml = $lockedNote . '<fieldset disabled>' . $codeHtml . '</fieldset>';
+        $advCode = $lockedNote . '<fieldset disabled>' . $advCode . '</fieldset>';
+    }
+    $adv .= $advCode;
 
     $title = $sid > 0 || $readonly ? (string) $s['name'] : Ui::raw('consent_kit_service_new');
     $body = Ui::section($title, $general)

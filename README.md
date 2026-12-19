@@ -88,6 +88,15 @@ header('Content-Security-Policy: ' . Consent::cspMerge("default-src 'self'; scri
 | `consent:selftest` | Selbsttest des Kerns |
 | `consent:purge [--days=N]` | Protokoll bereinigen (läuft täglich als Cronjob) |
 
+## Rechte
+
+| Recht | Erlaubt |
+|---|---|
+| `consent_kit[]` | Backend-Seiten: Dienste (Name, Texte, Einträge, Gruppe, Status, Werte der Platzhalter), Texte, Gestaltung, Einstellungen, Protokoll, Werkzeuge |
+| `consent_kit[code]` | zusätzlich Code der Dienste: HTML, JavaScript, CSP-Hosts, Ereignisse, Varianten, Einbettungs-Domains, Platzhalter-Definitionen; eigene Vorlagen hochladen; Import von Diensten mit Code |
+
+Admins haben beide Rechte. Ohne `consent_kit[code]` sind die Code-Felder sichtbar, aber gesperrt (Kern: `CodeGuard`).
+
 ## Rechtlicher Rahmen
 
 > **Keine Rechtsberatung.** Für die Einrichtung der konkreten Website sind Agentur, Entwickler und Betreiber verantwortlich.

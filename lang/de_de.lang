@@ -1,5 +1,6 @@
 consent_kit_title = Cookie-Einwilligung
 consent_kit_perm = Cookie-Einwilligung verwalten
+consent_kit_perm_code = Cookie-Einwilligung: Code der Dienste (HTML, JavaScript, CSP, Ereignisse, Varianten, eigene Vorlagen)
 consent_kit_page_services = Dienste
 consent_kit_page_settings = Einstellungen
 consent_kit_page_design = Design
@@ -496,3 +497,7 @@ consent_kit_help_contribute = Dienste einreichen
 consent_kit_help_contribute_1 = Fehlt eine Vorlage oder hat sich ein Dienst geändert? Vorlagen (mit Quellen) bitte bei <a href="https://github.com/KLXM/consent_kit_base" target="_blank" rel="noopener noreferrer">KLXM/consent_kit_base</a> einreichen – sie kommen dann allen Installationen zugute.
 consent_kit_link_or_url = … oder eine Adresse außerhalb der Struktur:
 consent_kit_link_url_placeholder = https://… oder /pfad
+consent_kit_code_locked = Code, CSP, Ereignisse, Varianten, Einbettungs-Domains und Platzhalter-Definitionen ändern nur Admins und Nutzer mit dem Recht „Code der Dienste“. Die gespeicherten Werte bleiben beim Speichern erhalten.
+consent_kit_code_locked_presets = Eigene Vorlagen enthalten Code. Hochladen dürfen nur Admins und Nutzer mit dem Recht „Code der Dienste“.
+consent_kit_code_locked_import = Ohne das Recht „Code der Dienste“ werden Dienste mit Code beim Import übersprungen.
+consent_kit_err_param_chars = Der Wert für {{{0}}} enthält Zeichen, die nur Nutzer mit dem Recht „Code der Dienste“ eintragen dürfen (etwa Anführungszeichen, spitze Klammern, Leerzeichen).

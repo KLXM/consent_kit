@@ -1,5 +1,6 @@
 consent_kit_title = Cookie consent
 consent_kit_perm = Manage cookie consent
+consent_kit_perm_code = Cookie consent: service code (HTML, JavaScript, CSP, events, variants, own presets)
 consent_kit_page_services = Services
 consent_kit_page_settings = Settings
 consent_kit_page_design = Design
@@ -496,3 +497,7 @@ consent_kit_help_contribute = Submit services
 consent_kit_help_contribute_1 = A preset is missing or a service has changed? Please submit presets (with sources) at <a href="https://github.com/KLXM/consent_kit_base" target="_blank" rel="noopener noreferrer">KLXM/consent_kit_base</a> – all installations benefit.
 consent_kit_link_or_url = … or an address outside the structure:
 consent_kit_link_url_placeholder = https://… or /path
+consent_kit_code_locked = Code, CSP, events, variants, embed domains and placeholder definitions can only be changed by admins and users with the permission “service code”. Saving keeps the stored values.
+consent_kit_code_locked_presets = Own presets contain code. Only admins and users with the permission “service code” may upload them.
+consent_kit_code_locked_import = Without the permission “service code”, services with code are skipped on import.
+consent_kit_err_param_chars = The value for {{{0}}} contains characters only users with the permission “service code” may enter (such as quotes, angle brackets, spaces).

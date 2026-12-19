@@ -153,6 +153,12 @@ final class RexContext implements Context
         return Perm::has(Core::getUser());
     }
 
+    #[Override]
+    public function canEditCode(): bool
+    {
+        return PHP_SAPI === 'cli' || Perm::canEditCode(Core::getUser());
+    }
+
     /** Host of the current request ('' on the console) */
     private static function requestHost(): string
     {
