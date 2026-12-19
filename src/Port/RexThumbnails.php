@@ -5,14 +5,13 @@ namespace Klxm\ConsentKit\Port;
 use Klxm\ConsentKit\ConsentKitAddon;
 use Klxm\ConsentKit\RateLimit;
 use Klxm\ConsentKitBase\Port\Thumbnails;
+use Klxm\Proxy\Proxy;
 use Override;
-use Redaxo\Core\Core;
 use Redaxo\Core\Filesystem\Url;
-use Throwable;
 
 /**
- * Stills of YouTube/Vimeo behind placeholders (core: Thumbnail): stored in the addon's assets (thumbs/), fetched with
- * the HTTP client of the core, endpoint index.php?rex-api-call=consent_kit_thumb (Api\ThumbApi).
+ * Stills of YouTube/Vimeo behind placeholders (core: Thumbnail): stored in the addon's assets (thumbs/), fetched through
+ * the central proxy (klxm/proxy, source "video"), endpoint index.php?rex-api-call=consent_kit_thumb (Api\ThumbApi).
  */
 final class RexThumbnails implements Thumbnails
 {
@@ -43,12 +42,7 @@ final class RexThumbnails implements Thumbnails
     #[Override]
     public function download(string $url): ?string
     {
-        try {
-            $response = Core::getHttpClient()->request('GET', $url, ['timeout' => 5, 'max_duration' => 8, 'headers' => ['User-Agent' => 'REDAXO consent_kit']]);
-
-            return 200 === $response->getStatusCode() ? $response->getContent() : null;
-        } catch (Throwable) {
-            return null;
-        }
+        // central proxy (klxm/proxy), source "video": allow list, size and type checks, cache shared with other addons
+        return Proxy::get($url, 'video')?->body();
     }
 }

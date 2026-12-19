@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.0-beta.9 – unveröffentlicht
+
+- Standbilder von YouTube und Vimeo holt consent_kit jetzt über das Basis-AddOn **klxm/proxy** (Quelle `video`): Positivliste, gemeinsamer Cache mit videojs und tiptap, Pause bei Störungen. Verwaltung unter *System › Proxy*.
+- **Verlangt** klxm/proxy.
+
 ## 2.0.0-beta.8 – 2026-12-11
 
 - Angepasst an REDAXO-Core #6853: Die Seiten „Dienste“ und „Werkzeuge“ liefen mit dem neuen Core auf einen Fehler. Die Dienste-Liste zeigt den Status jetzt als Schalter wie die Struktur des Cores und nutzt dessen Aktionen: Bearbeiten sichtbar, Verschieben und Löschen im Menü „…“.

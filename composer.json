@@ -33,7 +33,8 @@
     "require": {
         "php": "^8.5",
         "redaxo/core": "^6.0@dev",
-        "klxm/consent_kit_base": "^2.0@beta"
+        "klxm/consent_kit_base": "^2.0@beta",
+        "klxm/proxy": "^1.0@dev"
     },
     "suggest": {
         "klxm/fluid": "Banner colours from the design of the kit, editing on the website",
