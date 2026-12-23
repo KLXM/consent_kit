@@ -2,6 +2,7 @@
 
 ## 2.0.0-beta.9 – unveröffentlicht
 
+- An den REDAXO-Core angepasst (#6906, typisierte Extension Points für Start, Ausgabe und Sitzung): Platzhalter und Konfiguration hängen an `ResponseOutputFilter`. **Verlangt** REDAXO-Core 6.x ab #6906.
 - Standbilder von YouTube und Vimeo holt consent_kit jetzt über das Basis-AddOn **klxm/proxy** (Quelle `video`): Positivliste, gemeinsamer Cache mit videojs und tiptap, Pause bei Störungen. Verwaltung unter *System › Proxy*.
 - **Verlangt** klxm/proxy.
 - **Neues Recht „Code der Dienste“** (`consent_kit[code]`, wie consent_kit 1.17 für REDAXO 5): Wer nur `consent_kit[]` hat, pflegt Namen, Texte, Einträge, Gruppen, Status und die Werte der Platzhalter. HTML, JavaScript, CSP-Hosts, Ereignisse, Varianten, Einbettungs-Domains und Platzhalter-Definitionen sind ohne das Recht sichtbar, aber gesperrt; beim Speichern bleiben die gespeicherten Werte. Platzhalter-Werte dürfen dann keine Anführungszeichen, spitzen Klammern oder Leerzeichen enthalten. Eigene Vorlagen hochladen nur mit dem Recht; beim Import (JSON, consent_manager) werden Dienste mit Code übersprungen. Admins haben das Recht immer, die Konsole ebenso.

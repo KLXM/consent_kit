@@ -27,6 +27,7 @@ use Redaxo\Core\ExtensionPoint\Extension;
 use Redaxo\Core\ExtensionPoint\ExtensionLevel;
 use Redaxo\Core\ExtensionPoint\ExtensionPoint;
 use Redaxo\Core\Filesystem\Dir;
+use Redaxo\Core\Http\ExtensionPoint\ResponseOutputFilter;
 use Redaxo\Core\Http\Request;
 use Redaxo\Core\Translation\I18n;
 use Redaxo\Core\View\Asset;
@@ -83,7 +84,7 @@ final class ConsentKitAddon extends Addon
 
         if (!Core::isBackend()) {
             // Configuration as JSON + one script in <head> – only if a service needs consent (late: after fluid's head)
-            Extension::register('OUTPUT_FILTER', static function (ExtensionPoint $ep): string {
+            Extension::register(ResponseOutputFilter::class, static function (ExtensionPoint $ep): string {
                 $editing = class_exists(\Klxm\Fluid\Editing::class) && \Klxm\Fluid\Editing::active();
                 $id = Article::getCurrentId();
 
